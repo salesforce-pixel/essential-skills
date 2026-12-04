@@ -11,7 +11,7 @@ Built on 2026-10-21 from the Salesforce Multi-Framework Developer Guide. Every p
 | 5 | `mfw-project-structure` | Folder tree, `.uibundle-meta.xml`, `ui-bundle.json`, internal/external metadata | setup-and-project |
 | 6 | `mfw-agentic-tools` | AGENT.md, `forcedotcom/sf-skills`, Salesforce DX MCP | setup-and-project |
 | 7 | `mfw-preview` | Dev server, Live Preview | setup-and-project |
-| 8 | `mfw-styling` | SLDS blueprints, SLDS for React, shadcn/Tailwind | styling-libraries-acc |
+| 8 | `mfw-styling` | DSR (v11+ alpha, SLDS 2) primary; blueprints/shadcn fallback | styling-libraries-acc |
 | 9 | `mfw-third-party-libraries` | CSP, bundling vs static resources | styling-libraries-acc |
 | 10 | `reactdev-acc` | Agentforce Conversation Client in React | styling-libraries-acc |
 | 11 | `data-sdk-usage` | Data SDK index page | data-sdk-api |
@@ -34,7 +34,7 @@ Built on 2026-10-21 from the Salesforce Multi-Framework Developer Guide. Every p
 | 28 | `mfw-testing` | Vitest/ng test, Playwright | lifecycle |
 | 29 | `mfw-deploy` | Deploy, versioning, verify | lifecycle |
 | 30 | `mfw-manage` | App Manager, permission sets, troubleshooting | lifecycle |
-| 31 | `mfw-ui-embedding` | Microfrontends (Beta) | lifecycle |
+| 31 | `mfw-ui-embedding` | Microfrontends (GA as of 2026-12) | lifecycle |
 | 32 | `mfw-packaging` | 2GP, sourcemaps, Code Analyzer, verification | lifecycle |
 
 Linked from the docs but not captured: `data-sdk-skills` (Use Skills for Data Access), the Microfrontend guide, the ACC Developer Guide, the Metadata API `UIBundle` page, and the CLI reference for `template generate ui-bundle`.
@@ -54,5 +54,5 @@ The reference files show the corrected or safer form. Check against the installe
 7. **`Accept-Language`**: data-sdk-intro says it's added to REST requests and that GraphQL response localisation isn't supported; request-headers says it's added to REST **and** GraphQL requests.
 8. **Mutation file paths**: the comments say `src/api/account/query/createAccount.graphql`, but the imports use `./mutation/createAccount.graphql?raw`. Keep mutations in a `mutation/` folder and make the import match.
 9. **Minimum API versions differ by feature**: `labels` extension 64.0; packaging `sourceApiVersion` 67.0; i18n runtime and `SalesforceBackend` labels 68.0. The `ui-bundle.json` example uses `v66.0`.
-10. **Styling page**: says SLDS-for-React icons "you get via the `lightning-icon` LWC component. With shadcn, wrap your icon using `IconSettings`". The sample actually uses `IconSettings` from `@salesforce/design-system-react`.
+10. **Styling page**: says SLDS-for-React icons "you get via the `lightning-icon` LWC component. With shadcn, wrap your icon using `IconSettings`". The sample actually uses `IconSettings` from `@salesforce/design-system-react`. *(Resolved 2026-12-04: the rewritten styling page no longer contains this passage.)*
 11. **Typos in the source**: "namaly" (`mfw-generate-app`), "third-pary" (`mfw-third-party-libraries`).

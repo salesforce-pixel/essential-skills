@@ -50,6 +50,7 @@
 - [ParticipantUserId](#participantuserid)
 - [SessionOwnerId](#sessionownerid)
 - [SessionOwnerObject](#sessionownerobject)
+- [TagMetadataTxt](#tagmetadatatxt)
 
 ### AiAgentInteractionId
 
@@ -83,13 +84,13 @@
 
 ### AttributeText
 
-- **Field API Name:** `ssot__AttributeText__c`
+- **Field API Name:** `AttributeText__c`
 - **Data Type:** TEXT
 - **Description:** JSON key-value pairs storing per-word transcription attributes including confidence scores and timestamps for the message.
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
@@ -101,7 +102,7 @@
 
 ### ConversationId
 
-- **Field API Name:** `ssot__ConversationId__c`
+- **Field API Name:** `ConversationId__c`
 - **Data Type:** TEXT
 - **Description:** Optional foreign-key relationship with the Conversation Entity.
 
@@ -191,7 +192,7 @@
 
 ### MessageEndTimestamp
 
-- **Field API Name:** `ssot__MessageEndTimestamp__c`
+- **Field API Name:** `MessageEndTimestamp__c`
 - **Data Type:** DATETIME
 - **Description:** The exact time the message was ended.
 
@@ -203,13 +204,13 @@
 
 ### MessageStartTimestamp
 
-- **Field API Name:** `ssot__MessageStartTimestamp__c`
+- **Field API Name:** `MessageStartTimestamp__c`
 - **Data Type:** DATETIME
 - **Description:** The exact time the message was started.
 
 ### Modality
 
-- **Field API Name:** `ssot__Modality__c`
+- **Field API Name:** `Modality__c`
 - **Data Type:** TEXT
 - **Description:** The message is in voice or text mode.
 
@@ -221,7 +222,7 @@
 
 ### ParticipantUserId
 
-- **Field API Name:** `ssot__ParticipantUserId__c`
+- **Field API Name:** `ParticipantUserId__c`
 - **Data Type:** TEXT
 - **Description:** Reference to the User record that represents the participant. Populated only if the participant record's DMO type is User.
 
@@ -236,3 +237,9 @@
 - **Field API Name:** `ssot__SessionOwnerObject__c`
 - **Data Type:** TEXT
 - **Description:** The name of the Data Model Object (DMO) the Session Owner record belongs to, for example, Individual.
+
+### TagMetadataTxt
+
+- **Field API Name:** `TagMetadataTxt__c`
+- **Data Type:** TEXT
+- **Description:** Free-form JSON tags (For e.g. sensitive-data detection results) for the associated Insight payload.

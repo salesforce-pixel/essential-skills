@@ -55,3 +55,15 @@ The semantic model **Agentforce Analytics Foundations** groups entities as follo
 - **Voice:** Voice Call (mapped only with Service Cloud Voice or Native Voice). When mapped, it has Created Date, Disconnect Reason, Id and Quality Score.
 
 Calculated fields end in `_clc`. Examples: `Unique_Sessions_clc`, `Engaged_Sessions_clc`, `Deflection_Rate_clc`, `Abandonment_Rate_clc`, `Escalation_Rate_clc`, `Success_Rate_clc`, `Error_Rate_clc`, `Agent_Response_Rate_clc` (turn completion within 60 s), `Average_Session_Duration_clc`, `Time_To_First_Agent_Token_P50/P90/P95/P99_clc`, `Time_To_Last_Agent_Token_P*_clc`, `Quality_Score_clc`, `User_Feedback_Status_clc`, `Agent_Adherence_Status_clc`, `Task_Resolution_Status_clc`. SKILL.md (R8) shows how the main ones are defined. The full formulas are in the Help pages "Agentforce Observability Measure Formulas" and "… Dimension Formulas" (snapshots in `tools/doc-refresh/snapshots/agentforce-platform-tracing-stdm/help/`).
+
+## New Session Tracing objects (Help: "Data Model for Agentforce Session Tracing", 2026-12-04)
+
+| Object | Fields / relationships |
+|---|---|
+| `AIAgentSessionLog` | Log events (informational, warning, error, fatal). Session 1:many; optionally linked to an Interaction or Step. Self-links `CauseLogId` (immediate cause) and `RootCauseLogId` (deepest known cause). Field table not in the Help page yet ("Monitor Agentforce Session Log Events") |
+| `AIAgentSessionAttachment` | `Id`, `AiAgentSessionId` (parent), `ContentDocumentVersionId` (when stored in Salesforce), `FilePathName` (when stored in Data 360), `FileType` (lowercase extension, e.g. `mp4`), `SourceName`, `CreatedTimestamp`, `ExternalSourceId` (org id; data space filtering) |
+| `AIAgentMessageAttachment` | `Id`, `MessageId` (→ InteractionMessage), `ContentDocumentVersionId`, `FilePathName`, `FileType`, `SourceName`, `CreatedTimestamp`, `ExternalSourceId` |
+| `AIAgentTagAssociation` (now listed in STDM) | Adds `AiAgentInteractionId` (interaction-scoped tags), `IsPassed` (deprecated; use `OutcomeType`: pass / fail / not applicable). `SourceType` examples: Annotation UI, API, PromptTemplate, Formula. Writers: evaluations/scorers, annotation UI/API, Agent Experimentation |
+| Message / Step `TagMetadataTxt__c` | Free-form JSON tags, e.g. sensitive-data detection results |
+| Message (Help table additions) | `AttributeText` (per-word transcription confidence + timestamps), `ConversationId`, `ParticipantUserId` |
+| Experimentation data kit | `AbnExperiment` (`Name`, `DeveloperName`, `ExperimentState`, `ExperimentSource`, `StartedDateTime`, `StoppedDateTime`), `AbnExperimentCohort` (`AbnExperimentId`, `DeveloperName`, `IsControl` text, `AllocationWeight`), `AbnExperimentLog` (`AbnExperimentId`, `AbnExperimentCohortId`, `Individualid` = agent session id, `TreatmentValueText`, `RequestDatetime`, `Requestid`) |

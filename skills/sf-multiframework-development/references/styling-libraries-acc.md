@@ -4,9 +4,67 @@ Sources: `mfw-styling`, `mfw-third-party-libraries`, `reactdev-acc`, plus the AC
 
 ## Styling
 
-React apps can't use Lightning base components or `lightning/*`, so they don't get SLDS styling for free. There are three options; the recipes repo (`trailheadapps/multiframework-recipes`) demos all three.
+React apps can't use Lightning base components or `lightning/*`, so they don't get SLDS styling for free. The docs (refreshed 2026-12-04) now make **Design System React (DSR)**, `@salesforce/design-system-react`, the **primary path**. It provides accessible, localization-friendly React components that implement SLDS 2. Order of preference:
 
-### 1. SLDS blueprints (you own the markup; no automatic SLDS updates)
+1. **DSR components**, customized only through **SLDS 2 styling hooks** (the SLDS 2 Styling API: color, spacing, typography, themes). Don't override component internals or depend on their markup.
+2. **Direct SLDS 2 CSS + blueprints** only when DSR has no equivalent component. Your team then owns the markup, behavior, accessibility and updates.
+3. **Another library (shadcn, Radix)**: map its theme to SLDS 2 styling hooks for a Salesforce look. This covers styling only, not SLDS behavior or accessibility.
+4. A custom visual system only when the app doesn't need to look like Salesforce.
+
+### DSR release lines
+
+| Release line | npm tag | React | SLDS | Status |
+|---|---|---|---|---|
+| DSR v11+ | `@alpha` | 19.2 or later | SLDS 2 | alpha |
+| DSR v0.10.x | `@latest` | 16.8 or later | SLDS 1 | stable |
+
+- v11+ is **alpha** and **not a drop-in upgrade** from v0.10.x (breaking component/API changes). Pin and test the exact version before production use.
+- Don't assume v0.10.x works with React 19. Validate components against your exact React version.
+- Version matrix: <https://github.com/salesforce/design-system-react#versions>.
+
+### DSR v11+ (alpha) with SLDS 2: setup
+
+```bash
+npm install @salesforce/design-system-react@alpha
+```
+
+`src/main.tsx`: import the SLDS 2 CSS and set the color scheme on `<body>`:
+
+```tsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "@salesforce-ux/design-system-2/dist/css/bundled/slds2.cosmos.css";
+import "./index.css";
+import App from "./App";
+
+document.body.classList.add("slds-color-scheme--system");
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+```
+
+`src/App.tsx`:
+
+```tsx
+import { Button } from "@salesforce/design-system-react";
+
+export default function App() {
+  return (
+    <main className="slds-p-around_medium">
+      <Button label="Edit" variant="brand" />
+    </main>
+  );
+}
+```
+
+`src/index.css`: `body { margin: 0; }`.
+
+Use the component API for structure and behavior. Don't copy SLDS blueprint markup into React when DSR has the component.
+
+### SLDS blueprints (fallback only)
 
 ```tsx
 <section>
@@ -17,24 +75,7 @@ React apps can't use Lightning base components or `lightning/*`, so they don't g
 </section>
 ```
 
-### 2. SLDS for React (`@salesforce/design-system-react`)
-
-```tsx
-import { Button } from "@salesforce/design-system-react";
-export default function ButtonDSR() {
-  return (
-    <section>
-      <h3 className="slds-text-heading_small slds-m-bottom_small">Disabled</h3>
-      <div className="flex flex-wrap gap-2">
-        <Button label="Neutral" variant="neutral" />
-        <Button label="Brand" variant="brand" />
-      </div>
-    </section>
-  );
-}
-```
-
-Icons: wrap in `IconSettings` with the sprite base path.
+### DSR icons
 
 ```tsx
 import { Icon, IconSettings } from "@salesforce/design-system-react";
@@ -47,7 +88,9 @@ export default function MyReactIcon() {
 }
 ```
 
-### 3. shadcn + Tailwind (styling is global; component source is copied into your project)
+> The material below (shadcn `global.css` theming, the lightning-card → shadcn conversion) was dropped from the official styling page on 2026-12-04. It still works for apps that already use shadcn, but for a Salesforce look the docs now say to map the shadcn theme to SLDS 2 styling hooks.
+
+### shadcn + Tailwind (styling is global; component source is copied into your project)
 
 ```tsx
 import { Card } from "@/components/ui/card";

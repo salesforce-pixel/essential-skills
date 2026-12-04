@@ -198,7 +198,7 @@ How a model applies these parameters varies:
 
 ### Pronunciation Dictionary
 
-A pronunciation dictionary tells the voice model how to say specific words. Set it once in `pronunciations` inside the `outbound` section, and it applies to the agent:
+A pronunciation dictionary tells the voice model how to say specific words. Add it as `pronunciations` inside the `outbound` section:
 
 ```sfdocs-code {"lang":"agentscript", "title": "Pronunciation Dictionary"}
 modality voice:
@@ -215,6 +215,8 @@ modality voice:
 | `phoneme`  | How to say the word, in IPA or CMU.        |
 | `type`     | The phonetic alphabet: `"IPA"` or `"CMU"`. |
 
+The agent-level dictionary applies only to the agent's default voice language, which is the `default_locale` in the voice `language` block. This matters when your agent has more than one voice language. Other languages don't use the agent-level dictionary. To give another language pronunciations, add a `pronunciations` list to that language's `language_settings` entry. See [Per-Language Voice Settings](#per-language-voice-settings).
+
 Include all three properties in every entry, and use uppercase `IPA` or `CMU`. A missing `grapheme` or `phoneme` causes an error. A missing `type` silently drops the entry, so a successful compile doesn't prove the pronunciation was kept.
 
 Custom pronunciation is a capability of the voice model, so support depends on the model you select:
@@ -230,7 +232,7 @@ Use straight double quotes around the phoneme value, and uppercase `"IPA"` for t
 
 Even when a model supports phoneme rules, pronunciation quality can vary by language, and an override doesn't guarantee the result you want in every language. A pronunciation block that compiles doesn't establish that the selected model applies it to speech. Test your terms with your chosen model, voice, and language through your intended channel.
 
-Use the agent-level dictionary by default. Add `pronunciations` to a `language_settings` entry only when a word needs to be said differently in one language. See [Per-Language Voice Settings](#per-language-voice-settings).
+A `pronunciations` list in a `language_settings` entry replaces the agent-level list for that language. It doesn't add to it, so repeat any agent-level entries you still want in that language. See [Per-Language Voice Settings](#per-language-voice-settings).
 
 ### Select the Flash v2 Voice Model
 
@@ -288,7 +290,7 @@ Test this setup on the phone channel. In phone conversations, with English as th
 
 ## Per-Language Voice Settings
 
-Declare your languages once in the `language` block, and then override voice settings for any one of them in `language_settings`. The `inbound` (listening) and `outbound` (speaking) settings in `modality voice` apply to every language. Each `language_settings` entry overrides them for one declared language, in either direction.
+Declare your languages once in the `language` block, and then override voice settings for any one of them in `language_settings`. The `inbound` (listening) and `outbound` (speaking) settings in `modality voice` apply to every language, except `outbound.pronunciations`, which applies only to the default voice language. Each `language_settings` entry overrides them for one declared language, in either direction.
 
 Declare each language that has an override in a `language` block inside `modality voice`, too. This voice-specific block can use only languages from the top-level `language` block.
 
@@ -311,7 +313,7 @@ modality voice:
                     id: "eleven_flash_v2_5"
 ```
 
-In this example, French overrides the voice and model, and inherits the rest.
+In this example, French overrides the voice and model, and inherits the rest. French doesn't inherit `pronunciations`. See [Pronunciation Dictionary](#pronunciation-dictionary).
 
 ## Change an Existing Agent
 
@@ -417,7 +419,7 @@ This example combines the four parts of a voice configuration:
 1. `language`: which languages the agent speaks.
 2. `modality voice`: how the agent speaks and listens, for every language, plus the voice languages that have overrides.
 3. `language_settings`: overrides for one declared language.
-4. `pronunciations`: the pronunciation dictionary, inside the agent-level `outbound` settings.
+4. `pronunciations`: the pronunciation dictionary for the default voice language, inside the agent-level `outbound` settings.
 
 ```sfdocs-code {"lang":"agentscript", "title": "Combined Voice Configuration"}
 language: # 1
@@ -431,7 +433,7 @@ modality voice: # 2
         persona_id: "<English voice ID>"
         model:
             id: "eleven_flash_v2"
-        pronunciations: # 4
+        pronunciations: # 4, default language only
             - grapheme: "Eliquis"
               phoneme: "ɛlɪkwɪs"
               type: "IPA"
@@ -446,7 +448,7 @@ modality voice: # 2
 On a call:
 
 - **English:** Flash v2, the English voice, and "Eliquis" said the dictionary's way.
-- **French:** The French voice on Flash v2.5, with the rest inherited.
+- **French:** The French voice on Flash v2.5, with the rest inherited. The agent-level pronunciation dictionary doesn't apply to French, so "Eliquis" has no custom pronunciation there.
 
 ## Considerations
 

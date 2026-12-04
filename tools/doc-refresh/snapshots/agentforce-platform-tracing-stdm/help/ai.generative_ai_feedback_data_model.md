@@ -5,16 +5,15 @@ Source: https://help.salesforce.com/s/articleView?id=ai.generative_ai_feedback_d
 QUICKSTART YOUR EINSTEIN GENERATIVE AI SOLUTION
 Data Model for Generative AI Audit and Feedback
 
-Understand and analyze your Einstein generative AI audit and feedback data by using the appropriate data model objects (DMOs). Einstein generative AI Audit and Feedback data is streamed to a data lake object (DLO) in Data 360 and mapped to data model objects (DMOs).
+Understand and analyze your Einstein generative AI audit and feedback data by using the appropriate data model objects (DMOs). Einstein generative AI Audit and Feedback data is streamed to data lake objects (DLOs) in Data 360 and mapped to DMOs. Agent Analytics and other observability tools consume this data to provide insights into the behavior and performance of AI solutions.
 
 REQUIRED EDITIONS
 Available in: Enterprise, Performance, and Unlimited Editions with an Einstein for Sales, Einstein for Platform, Einstein for Service, Einstein 1 Service, or Einstein GPT Service add-on. To purchase add-ons, contact your Salesforce account executive.
-
-Generative AI Audit and Feedback FlowChart
-
 Custom and Standard DMOs
 
 Data 360 Data Lake Objects (DLOs) that contain generative AI audit and feedback data are mapped to custom DMOs (legacy) and standard DMOs.
+
+Click here to view the entity relationship diagram (ERD) for the Generative AI Audit and Feedback data model.
 
 NOTE Build dashboards, reports, and queries using the standard DMOs. Salesforce will implement future updates to Audit and Feedback schema in standard DMOs but not custom DMOs.
 DLO CUSTOM DMO (LEGACY) STANDARD DMO
@@ -31,10 +30,11 @@ GenAIGtwyRequestMetadata GenAIGtwyRequestMetadata Ai Gateway Req Additional Info
 GenAIGtwyRequestLLM GenAIGtwyRequestLLM Ai Gateway Request Model Diagnostic
 GenAIGtwyObjRecord GenAIGtwyObjRecord Ai Gateway Request Object Record
 GenAIGtwyObjRecCitation GenAIGtwyObjRecCitation Ai Gateway Req Object Record Citation
-Prefix for Field API Names
-
+Tips for Using the Audit and Feedback Data Model
+The system streams data to data lake objects (DLOs) in Data 360. Access the data via the standard data model objects (DMOs), which are mapped to the DLOs.
+In addition to Agent Analytics and other observability tools, you can access this data directly using Data 360 queries, reports, and dashboards.
+If you build custom reports, query the DMOs. Don't query the DLOs directly.
 In the default dataspace, the prefix for Field API Names is ssot__, such as ssot__Id__c. If your Salesforce org uses a custom dataspace, replace ssot__ with your dataspace's prefix, such as std__.
-
 Einstein Generative AI App Generation DMO
 
 A Data 360 DMO that captures feature-specific changes made to the original generated text. The corresponding standard DMO is GenAiResponseAppGeneration (developer name: GenAiResponseAppGenerationDmo).

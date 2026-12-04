@@ -1,9 +1,9 @@
 # Query Agentforce Coworker Usage and Adoption Data in Data 360
 
-Measure Agentforce Coworker adoption by querying the AI Agent Generative AI Usage data model object (DMO) in Data 360. Find active users, adoption rate, and usage trends, or build a Data 360 report.
+Measure Agentforce Coworker adoption by querying the AI Agent Generative AI Usage data model object (DMO) in Data 360. Find active users, adoption rate, and usage trends, or build a Data 360 report. You can also query skill runs and agent hand-offs in the AI Agent Interaction Step DMO.
 
-| **REQUIRED EDITIONS AND PERMISSIONS**                |                                                                                                                                                              |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| REQUIRED EDITIONS AND PERMISSIONS                    |                                                                                                                                                              |
+| :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Available in:                                        | Enterprise, Unlimited, and Agentforce 1 Editions                                                                                                             |
 | To query Agentforce Coworker usage data in Data 360: | See permissions table in [Create and Run Queries in Query Editor](https://help.salesforce.com/s/articleView?id=data.c360_a_query_editor_create_queries.htm). |
 
@@ -99,7 +99,7 @@ Compare distinct active users across three time windows to see whether adoption 
 ```sql
 -- How many users are actively using Agentforce Coworker?
 SELECT
-    'Last 7 days'                                              AS period,
+    'Last 7 days'                                              AS time_frame,
     COUNT(DISTINCT UserId__c)                                  AS active_users
 FROM AiAgentGenerativeAiUsage_std__dlm
 WHERE GenAiGatewayFeatureName__c = 'AgentforceCoworker'
@@ -143,4 +143,41 @@ FROM AiAgentGenerativeAiUsage_std__dlm
 WHERE GenAiGatewayFeatureName__c = 'AgentforceCoworker'
 GROUP BY UserId__c
 ORDER BY total_prompts DESC
+```
+
+## Example Query for Agentforce Coworker Skill Runs and Agent Hand-Offs
+
+### Review Agentforce Coworker Skill Runs and Agent Hand-Offs
+
+See each skill run, enterprise search, and agent hand-off, with its input, output, and start time. This query uses the AI Agent Interaction Step DMO (`ssot__AiAgentInteractionStep__dlm`), not the AI Agent Generative AI Usage DMO. For what each step records and the limits of this data, see [Agentforce Coworker Data in Data 360](https://developer.salesforce.com/docs/data/agentforce-coworker/guide/agentforce-coworker-data.md).
+
+```sql
+SELECT "ssot__Name__c", "ssot__InputValueText__c", "ssot__OutputValueText__c", "ssot__StartTimestamp__c"
+FROM "ssot__AiAgentInteractionStep__dlm"
+WHERE "ssot__Name__c" IN ('use_skill', 'enterprise_search', 'delegate_to_agent')
+ORDER BY "ssot__StartTimestamp__c"
+```
+
+### Measure Agentforce Coworker Token Usage per User
+
+Break down each user's total tokens, prompts, and average tokens per request. Use the results to find your most active users and the users who need more training.
+
+Token usage is stored in the Agentforce session tracing tables. Credits are tracked only in Digital Wallet. `GenAIGatewayRequest__dlm` is the per-LLM-call record. It carries the prompt and response token counts plus the invoking user ID. This is the most direct source for tokens by user.
+
+```sql
+-- Agentforce Coworker — token usage per user
+-- Source: GenAIGatewayRequest__dlm (one row per LLM gateway call; audit plane)
+SELECT
+    gr.UserId__c                                                   AS user_id,
+    COUNT(*)                                                       AS num_llm_requests,
+    SUM(gr.PromptTotalTokenCount__c)                              AS prompt_tokens,
+    SUM(gr.ResponseTotalTokenCount__c)                            AS response_tokens,
+    SUM(gr.PromptTotalTokenCount__c + gr.ResponseTotalTokenCount__c) AS total_tokens,
+    ROUND(AVG(gr.PromptTotalTokenCount__c + gr.ResponseTotalTokenCount__c), 1)
+                                                                   AS avg_tokens_per_request
+FROM GenAIGatewayRequest__dlm gr
+WHERE gr.AppFeature__c = 'Agentforce Coworker'
+  AND gr.UserId__c IS NOT NULL
+GROUP BY gr.UserId__c
+ORDER BY total_tokens DESC
 ```

@@ -1,6 +1,10 @@
-# Configure Models in Agent Script
+# Configure Reasoning Models in Agent Script
 
-By default, Agentforce uses the [org-level model selected in Setup](https://help.salesforce.com/s/articleView?id=ai.agent_setup_select_model_provider.htm\&type=5) for all agents and subagents. To use a different model, or to change model behavior, use `model_config` parameters. To specify a model other than the default, set `model`. To configure how the model behaves, set `max_tokens`, `temperature`, and `top_p`.
+By default, Agentforce uses the [org-level model selected in Setup](https://help.salesforce.com/s/articleView?id=ai.agent_setup_select_model_provider.htm\&type=5) for the reasoning loop in all agents and subagents. To use a different model, or to change model behavior, use `model_config` parameters. To specify a model other than the default, set `model`. To configure how the model behaves, set `max_tokens`, `temperature`, and `top_p`.
+
+:::note
+Use the `model_config` block to configure models for agent reasoning. Use the [`processors`](ascript-processor-models.md) block to configure (typically smaller) models for background processes.
+:::
 
 | Parameter     | What It Does                                                                                                                                                | Typical Value                                   |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -73,4 +77,5 @@ The EinsteinHyperClassifier model has these limitations:
 ## Related Topics
 
 - [Agent Script Reference](reference/ascript-reference.md)
+- [Configure Background Process Models in Agent Script](ascript-processor-models.md)
 - [Agent Script Blocks](ascript-blocks.md)

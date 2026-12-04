@@ -2,11 +2,22 @@
 name: agentforce-platform-tracing-stdm
 description: Build and run Data 360 SQL over the Agentforce Session Trace Data Model (STDM) — the ssot__AiAgent* DMOs (Session, SessionParticipant, Interaction, InteractionMessage, InteractionStep) plus the Agent Analytics tag/moment DMOs — to monitor and debug any Agentforce agent. TRIGGER when the user asks to list or count agent sessions, read a conversation transcript, trace what an agent did in a turn (topic routing, actions, LLM calls, guardrails), find failing or slow steps, check action inputs/outputs, measure latency, review deflection/abandonment scores or request categories, link a MessagingSession to its agent session, measure an agent's LLM token usage (per version, model or prompt), count an agent's metered Agentforce actions or turn them into Flex Credits, measure Coworker adoption, compute Observability deflection/abandonment/escalation or Quality Score, join feedback, guardrail, RAG-quality or platform-trace spans to a trace, or write any SQL against ssot__AiAgent*__dlm, GenAI*__dlm, ssot__TelemetryTraceSpan__dlm or AiAgentGenerativeAiUsage__dll/_std__dlm. DO NOT TRIGGER for enabling or configuring session tracing itself (EventSettings / AgentforcePlatformTracingSettings metadata), for writing Agent Script (.agent) files, for website search-index SQL (hybrid_search / vector_search — use building-data360-semantic-queries), or for plain SOQL on CRM objects.
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 <!--
 Changelog
+1.2 — Doc refresh (2026-12-04): batch→streaming ingestion migration and "DMO returns
+      its own data space only" (gotcha 19); new docs-only DMOs AIAgentSessionLog,
+      AIAgentSessionAttachment, AIAgentMessageAttachment, TagMetadataTxt__c on
+      message/step (gotcha 20, docs-only-dmos.md); Help field tables now match the
+      verified type-field names; DMO reference lists more unprefixed fields (re-verify
+      note on gotcha 3); Coworker skill runs / hand-offs (R14b) and per-user tokens
+      (R14c, doc field names kept as a re-verify note: verified gateway names win);
+      Agent Experimentation cohorts (R15). Org-verified content unchanged (source:
+      tools/doc-refresh/snapshots/agentforce-platform-tracing-stdm/help/ai.generative_ai_session_trace_{about,data_model,use}.md,
+      .../data/agentforce-coworker/guide/agentforce-coworker-query-usage-data.md,
+      .../data/data-cloud-dmo-mapping/guide/c360dm-si-aiagent*-dmo.md).
 1.1 — Doc refresh (2026-11-15): 12 Help/developer pages added to the tracked sources.
       Re-added the "About Agentforce Session Tracing" source. Added docs-only gotchas 15–18 (custom data space prefix, duplicate records,
       Help now lists step TopicApiName/SubType APEX|FLOW|MCP, legacy vs standard GenAI
@@ -52,8 +63,8 @@ Always `SUBSTR(text, 1, N)` long text columns (`ssot__InputValueText__c` on LLM 
 ## Gotchas (verified in a sandbox, October–November 2026)
 
 1. **Use the `ssot__` DMO names:** `ssot__AiAgentSession__dlm`, `ssot__Id__c`. An older Help "Simple Query" used `AiAgentSession__dlm` / `id__c`, which doesn't work. The current Help examples use the `ssot__` names, but its field *tables* still list unprefixed names such as `Id__c` (see gotcha 2).
-2. **Real field names differ from the Help table.** Type fields carry the value directly and have no `Id` suffix: `ssot__AiAgentChannelType__c`, `ssot__AiAgentInteractionType__c`, `ssot__AiAgentInteractionStepType__c`, `ssot__AiAgentInteractionMessageType__c`, `ssot__AiAgentInteractionMsgContentType__c`, `ssot__AiAgentSessionParticipantRole__c`, `ssot__AiAgentType__c`. The messaging link is `ssot__RelatedMessagingSessionId__c` (voice: `ssot__RelatedVoiceCallId__c`).
-3. **Some fields have no `ssot__` prefix:** `SubType__c` (Step), `Modality__c`, `MessageStartTimestamp__c`, `MessageEndTimestamp__c` (Message). Step has **no** `TopicApiName` field here; use the interaction's. (The Help table now lists a step-level `TopicApiName__c` for multi-agent subagents: re-verify with `d360_dmo_get` before relying on it.)
+2. **Real field names differ from the Help table.** Type fields carry the value directly and have no `Id` suffix: `ssot__AiAgentChannelType__c`, `ssot__AiAgentInteractionType__c`, `ssot__AiAgentInteractionStepType__c`, `ssot__AiAgentInteractionMessageType__c`, `ssot__AiAgentInteractionMsgContentType__c`, `ssot__AiAgentSessionParticipantRole__c`, `ssot__AiAgentType__c`. The messaging link is `ssot__RelatedMessagingSessionId__c` (voice: `ssot__RelatedVoiceCallId__c`). (Since 2026-12-04 the Help field tables list these same names, without the `Id` suffix.)
+3. **Some fields have no `ssot__` prefix:** `SubType__c` (Step), `Modality__c`, `MessageStartTimestamp__c`, `MessageEndTimestamp__c` (Message). Step has **no** `TopicApiName` field here; use the interaction's. (The Help table now lists a step-level `TopicApiName__c` for multi-agent subagents: re-verify with `d360_dmo_get` before relying on it.) Since 2026-12-04 the Data 360 DMO reference pages also list **unprefixed** names for more fields, e.g. `ConversationId__c`, `ParticipantUserId__c`, `ParticipantIndividualId__c`, `SessionId__c` (Step), Action `Description__c` / `FunctionType__c` / `InvocationTarget__c` / `InvocationType__c`, Topic `TopicApiName__c`, Tag Definition `InputScope__c`, `cdp_sys_record_currency__c`. The tag-association fields match what the org showed (`dmo-fields.md`); for the others, docs now say unprefixed — re-verify with `d360_dmo_get`.
 4. **Participant rows repeat per turn.** A 4-turn session has 4 USER and 4 AGENT rows, each with its own `ssot__Id__c`. Never join Participant straight into a session-level count. Reduce it first:
    ```sql
    WITH agent_sessions AS (
@@ -96,6 +107,8 @@ Docs-only gotchas (from the Help pages; not yet checked in an org):
 16. **Duplicate records are possible.** Data 360 streaming and Agentforce use at-least-once delivery, so the same logical record can arrive twice. The session and turn counts here already use `COUNT(DISTINCT …)`. **R4, R6, R11 and R12 don't**: they `COUNT(*)` or `SUM` step, gateway and metering rows, so a duplicate would inflate errors, latency samples, tokens and Flex Credits. Before quoting a total, check `COUNT(*)` against `COUNT(DISTINCT <primary key>)` (`ssot__Id__c`, `gatewayRequestId__c`, `id__c`). Check a session for duplicate participants by comparing message `ssot__AiAgentSessionParticipantId__c` values with the participant `ssot__Id__c` values. This is separate from gotcha 4, where one participant row per turn is the normal shape.
 17. **Help step `SubType__c` examples are `APEX`, `FLOW`, `MCP`.** The verified org showed `generatePromptResponse` and `standardInvocableAction`. Group by the column before filtering on a value.
 18. **`GenAI*__dlm` objects are the legacy custom DMOs** of Audit and Feedback (no `ssot__` prefix). Salesforce says future schema changes go only to the **standard** DMOs (`GenAiGatewayRequest_std__dlm`, `GenAiResponseGeneration_std__dlm`, `GenAiFeedback…`). R11 was verified on the legacy `GenAIGatewayRequest__dlm`. If a field disappears there, move to the standard DMO and re-check its field names with `d360_dmo_get`. The DMO reference confirms the standard names (`GenAiGatewayRequest_std__dlm`, `GenAiGatewayResponse_std__dlm`, `GenAiGatewayRequestTag_std__dlm`, `GenAiGatewayReqObjRec_std__dlm`, …). Standard DMOs **exist only after you map them** on the data mapping screen, so "table does not exist" can just mean the DMO isn't mapped yet.
+19. **Streaming migration (Help, 2026-12-04).** Session tracing moved from hourly batch (file) ingestion to near-real-time streaming, and orgs are being migrated. Query and report on the **DMOs**, not the DLOs: DMOs combine historical (batch) and new (streaming) data. A zero-copy data share built on a DLO has to move to the DMO. A DMO returns data **for its own data space only**, so query it in the data space where session tracing is provisioned (`default` unless changed). For migration problems the Help points to the knowledge article "Troubleshoot Agentforce Session Tracing Streaming Migration Issues".
+20. **New STDM objects in the Help (2026-12-04).** `AIAgentSessionLog` (info/warning/error/fatal log events per session, optionally per interaction or step, with `CauseLogId` / `RootCauseLogId` self-links for error chains across agents), `AIAgentSessionAttachment` (session → file, e.g. a voice recording) and `AIAgentMessageAttachment` (message → file). `AIAgentTagAssociation` is now part of the STDM, and Message and Step list a `TagMetadataTxt__c` field (free-form JSON tags, e.g. sensitive-data detection results). Field lists: `references/docs-only-dmos.md`. Check the real DMO names with `d360_dmo_get` before querying.
 
 ## Value vocabularies (seen in the verified org; others may add values)
 
@@ -519,7 +532,7 @@ GROUP BY 1,2 ORDER BY 3 DESC
 ### R14. Agentforce Coworker adoption (docs-only, not yet run)
 The developer guide queries the **standard DMO** `AiAgentGenerativeAiUsage_std__dlm` (the counterpart of the DLO above) and filters on `GenAiGatewayFeatureName__c`. The DMO reference page confirms that object name and the `GenAiGatewayFeatureName__c`, `FeatureDescriptorName__c`, `UserId__c` and `Timestamp__c` fields. The DMO must be mapped first (gotcha 18). In the verified DLO, `AgentforceCoworker` appeared in `featureDescriptorName__c`. If the filter returns nothing, group by both columns to see where the value is.
 ```sql
-SELECT 'Last 7 days' AS period, COUNT(DISTINCT UserId__c) AS active_users, COUNT(*) AS requests
+SELECT 'Last 7 days' AS time_frame, COUNT(DISTINCT UserId__c) AS active_users, COUNT(*) AS requests
 FROM AiAgentGenerativeAiUsage_std__dlm
 WHERE GenAiGatewayFeatureName__c = 'AgentforceCoworker' AND Timestamp__c >= CURRENT_DATE - INTERVAL '7' DAY
 UNION ALL
@@ -535,6 +548,42 @@ WHERE GenAiGatewayFeatureName__c = 'AgentforceCoworker' AND Timestamp__c >= CURR
 - **Per user**: group by `UserId__c` with `COUNT(DISTINCT CAST(Timestamp__c AS DATE))` as active days.
 - **Per day**: group by `CAST(Timestamp__c AS DATE)`.
 - The DMO has user Ids, not names. Look the names up with SOQL on `User`. For a Data 360 report grouped by name, a data transform has to join it to the User DMO into a custom DMO, because Data 360 reports don't support joined reports.
+
+### R14b. Coworker skill runs and agent hand-offs (docs-only, not yet run)
+These are in the **trace**, not the usage DMO: steps named `use_skill`, `enterprise_search` and `delegate_to_agent`.
+```sql
+SELECT ssot__Name__c, ssot__InputValueText__c, ssot__OutputValueText__c, ssot__StartTimestamp__c
+FROM ssot__AiAgentInteractionStep__dlm
+WHERE ssot__Name__c IN ('use_skill', 'enterprise_search', 'delegate_to_agent')
+ORDER BY ssot__StartTimestamp__c
+```
+
+### R14c. Coworker token usage per user (docs-only, not yet run)
+The developer guide queries `GenAIGatewayRequest__dlm` with `UserId__c`, `PromptTotalTokenCount__c`, `ResponseTotalTokenCount__c` and `AppFeature__c = 'Agentforce Coworker'`. **The verified org used other names on that DMO** (`userId__c`, `promptTokens__c`, `completionTokens__c`, `feature__c`; gotcha 9, `dmo-fields.md`). The doc names may belong to the standard DMO (`GenAiGatewayRequest_std__dlm`, gotcha 18). Docs now say otherwise — re-verify with `d360_dmo_get` before you pick one. With the verified names:
+```sql
+SELECT REPLACE(g.userId__c,'"','') AS user_id, COUNT(*) AS llm_requests,
+       SUM(g.promptTokens__c) AS prompt_tokens, SUM(g.completionTokens__c) AS response_tokens,
+       SUM(g.totalTokens__c) AS total_tokens, ROUND(AVG(g.totalTokens__c), 1) AS avg_tokens_per_request
+FROM GenAIGatewayRequest__dlm g
+WHERE g.userId__c IS NOT NULL   -- add the Coworker feature filter once you've grouped by feature__c to find its value
+GROUP BY 1 ORDER BY total_tokens DESC
+```
+Credits for Coworker are tracked only in Digital Wallet, not in these tables.
+
+### R15. Agent Experimentation cohorts per session (docs-only, not yet run)
+Each experiment gets a session-level tag definition (`DeveloperName__c` = `exp_` + experiment name, lowercased, non-alphanumerics → `_`, max 35 chars) and one tag per cohort (`Value__c` = `cohort_` + cohort developer name). Each assigned session gets a Tag Association. Sessions per cohort:
+```sql
+SELECT td.ssot__DeveloperName__c AS experiment, g.ssot__Value__c AS cohort,
+       COUNT(DISTINCT a.ssot__AiAgentSessionId__c) AS sessions
+FROM ssot__AiAgentTagAssociation__dlm a
+JOIN ssot__AiAgentTag__dlm g ON g.ssot__Id__c = a.ssot__AiAgentTagId__c
+JOIN ssot__AiAgentTagDefinition__dlm td ON td.ssot__Id__c = g.ssot__AiAgentTagDefinitionId__c
+WHERE td.ssot__DeveloperName__c LIKE 'exp_%'
+GROUP BY 1, 2
+```
+- Experiment name and control flag need the **Experimentation data kit** (`ssot__AbnExperiment__dlm`, `ssot__AbnExperimentCohort__dlm`, `ssot__AbnExperimentLog__dlm`). Join log `ssot__Individualid__c` = session `ssot__Id__c`, and filter `ssot__AbnExperimentId__c`. `IsControl__c` is **text**: compare to `'true'`.
+- To compare outcomes, join a second tag association (e.g. a quality scorer), interactions, or session logs on the session id.
+- The tag join fields (`ssot__AiAgentTagId__c`, `ssot__AiAgentTagDefinitionId__c`, `ssot__Value__c`) match the verified org (`dmo-fields.md`); only the `exp_` / `cohort_` naming and the experiment DMOs are docs-only.
 
 ## Feedback, guardrails and retrieval quality (docs-only)
 

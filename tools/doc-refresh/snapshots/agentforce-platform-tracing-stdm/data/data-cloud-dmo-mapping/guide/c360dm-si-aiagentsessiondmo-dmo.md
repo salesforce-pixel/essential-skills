@@ -57,13 +57,13 @@
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
 ### ConversationId
 
-- **Field API Name:** `ssot__ConversationId__c`
+- **Field API Name:** `ConversationId__c`
 - **Data Type:** TEXT
 - **Description:** Optional foreign-key relationship with the Conversation Entity.
 
@@ -147,7 +147,7 @@
 
 ### OwnerUserId
 
-- **Field API Name:** `ssot__OwnerUserId__c`
+- **Field API Name:** `OwnerUserId__c`
 - **Data Type:** TEXT
 - **Description:** Reference to the User record that represents the participant. Populated only if the participant record's DMO type is User.
 

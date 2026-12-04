@@ -41,7 +41,7 @@
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 

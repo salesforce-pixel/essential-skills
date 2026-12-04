@@ -134,7 +134,7 @@ Every method is optional; always call with `?.`.
 | `displayToast` | same options; non-blocking, auto-dismiss |
 | `displayModal` | `({ componentReference: "ui://widget/[name].html", params? })` custom HTML from a UI resource |
 | `navigateTo` | `(url) => Promise<void>`; full-page or iframe navigation depending on surface |
-| `markDirtyState` | `(label?)`: unsaved changes; host can warn before navigation; labels track multiple regions |
+| `markDirtyState` | `(label?)`: unsaved changes; host can warn before navigation; labels track multiple regions. Observed natively in Lightning Experience and Experience Cloud sites (LWR- or Aura-based) |
 | `clearDirtyState` | `(label?)`: pass the same label |
 | `getUiState` | `() => { state: { props, styles }, subscribe(handler) => unsubscribe }`. `props` = host inputs (theme, locale, mode); `styles` = CSS custom properties/attributes mirrored onto the surface. Generic `<State extends UiState>` (type-only) |
 | `getTheme` | `() => Theme \| null`. The table says it returns `light`/`dark`; the example reads `theme.mode` (see `sources.md`) |

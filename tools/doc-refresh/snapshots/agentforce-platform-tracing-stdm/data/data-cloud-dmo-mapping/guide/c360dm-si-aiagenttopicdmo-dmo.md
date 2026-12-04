@@ -24,7 +24,7 @@ A collection of functions or topics used for a specific domain, associated to an
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
@@ -78,6 +78,6 @@ A collection of functions or topics used for a specific domain, associated to an
 
 ### TopicType
 
-- **Field API Name:** `ssot__TopicType__c`
+- **Field API Name:** `TopicType__c`
 - **Data Type:** TEXT
 - **Description:** Type of topic for an agent

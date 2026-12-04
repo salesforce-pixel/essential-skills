@@ -1,215 +1,110 @@
-# Style Your Apps
+# Style React Apps with SLDS 2
 
-React apps don't currently support Lightning base components and `lightning/*` modules, so they don't provide built-in Salesforce Lightning Design System (SLDS) styling. With React apps, there are several ways to match the Salesforce look-and-feel.
+Use Design System React (DSR), the `@salesforce/design-system-react` package, as the primary way to build Salesforce-style user interfaces in React apps. React apps don't support Lightning base components or `lightning/*` modules, so they don't provide built-in SLDS styling. DSR fills that gap with React components that implement Salesforce Lightning Design System 2 (SLDS 2). This open-source component library provides accessible, localization-friendly implementations of SLDS 2 components. Import and compose DSR components in the same way that you use other React component libraries.
 
-- Apply SLDS blueprints
-- Import SLDS for React from @salesforce/design-system-react
+## DSR Release Status and Support
 
-Alternatively, use [shadcn](https://ui.shadcn.com/) to create building blocks that you can customize via Tailwind CSS based on your requirements.
+DSR has two release lines. This topic focuses on DSR v11+ (alpha) and SLDS 2.
 
-:::tip
-The styling examples in the [Multi-framework recipes repo](https://github.com/trailheadapps/multiframework-recipes) demonstrate how to use SLDS blueprints, SLDS for React, and shadcn components.
+| Release Line | Npm Tag   | React Support       | SLDS Support | Status |
+| ------------ | --------- | ------------------- | ------------ | ------ |
+| DSR v11+     | `@alpha`  | React 19.2 or later | SLDS 2       | alpha  |
+| DSR v0.10.x  | `@latest` | React 16.8 or later | SLDS 1       | stable |
+
+- DSR v11+ (alpha) includes software licensed under the [BSD 3-Clause License](https://opensource.org/license/bsd-3-clause). Pin and test the exact version your app uses before adopting it in production, because alpha releases can include breaking changes.
+- DSR v11+ (alpha) isn't a drop-in upgrade from v0.10.x, because it includes breaking component and API changes.
+- See the [DSR version matrix](https://github.com/salesforce/design-system-react#versions) and [v11 changelog](https://github.com/salesforce/design-system-react/blob/master/CHANGELOG.md) for current requirements and breaking changes.
+- The stable DSR v0.10.x release remains available and uses SLDS 1 and React 16.8 or later.
+
+:::note
+If your app uses React 16.8 or later, compatibility with every later React release isn't guaranteed. Components that depend on legacy React APIs can fail when those APIs are removed. Don't assume that DSR v0.10.x is compatible with React 19. Validate your app's components against your exact React version.
 :::
 
-## Apply SLDS Blueprints
+## Use DSR as the Primary React Path
 
-To create UI components that match the Salesforce look-and-feel, use the SLDS blueprint for the component. For example, if you're creating a button, apply the [SLDS button blueprint](https://v1.lightningdesignsystem.com/components/buttons/) in your app. Unlike [Lightning base components](https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/), you control the markup for your UI components but don't get the latest SLDS updates automatically.
+Use DSR instead of recreating SLDS markup and behavior in custom React components. Start with DSR components, then use SLDS 2 styling hooks to style the components for your React app.
 
-```typescript
-<section>
-  <div className="flex flex-wrap gap-2">
-    <button className="slds-button slds-button_neutral">Neutral</button>
-    <button className="slds-button slds-button_brand">Brand</button>
-  </div>
-</section>
-```
+Choose DSR when your React app needs to:
 
-## Import SLDS for React
+- Match Salesforce visual patterns.
+- Use SLDS 2 components and themes in a React component model.
+- Feature accessible UI without having to implement common component behavior and markup from scratch.
+- Incorporate app code that's focused on product-specific composition without your needing to recreate primitive design system components.
 
-To apply SLDS styling to your UI components automatically, import SLDS for React in your app.
+This example shows how to add a button to an app with DSR v11+ (alpha) and SLDS 2.
 
-```typescript
-import { Button } from "@salesforce/design-system-react";
-export default function ButtonDSR() {
-  return (
-    <section>
-      <h3 className="slds-text-heading_small slds-m-bottom_small">Disabled</h3>
-      <div className="flex flex-wrap gap-2">
-        <Button label="Neutral" variant="neutral" />
-        <Button label="Brand" variant="brand" />
-      </div>
-    </section>
-  );
-}
-```
+1. Install DSR v11+ (alpha).
 
-SLDS for React comes with icons that you get via the `lightning-icon` LWC component. With shadcn, wrap your icon using `IconSettings` to configure the sprite base path.
+   ```bash
+   npm install @salesforce/design-system-react@alpha
+   ```
 
-```typescript
-import { Icon, IconSettings } from "@salesforce/design-system-react";
-export default function MyReactIcon() {
-  return (
-    <IconSettings iconPath="/assets/icons">
-      <Icon assistiveText={{ label: name }} category="utility" name="edit" size="small" />
-    </IconSettings>
-  );
-}
-```
+2. Configure the app entry point, add a button to the app, and reset the page margin.
 
-## Use shadcn Components
+   In `src/main.tsx`, import the SLDS 2 CSS, add the `color-scheme` class to the page body, and render your app.
 
-In LWC, styles are implemented in the base components and you apply SLDS design tokens to customize the styling. In a React app with shadcn, styling is applied globally. When you install a shadcn component, the source code is added to your project. You can then change the Tailwind classes directly in that file to alter the branding globally. For example, you can install the shadcn Button and Card components like this.
+   ```tsx
+   import { StrictMode } from "react";
+   import { createRoot } from "react-dom/client";
+   import "@salesforce-ux/design-system-2/dist/css/bundled/slds2.cosmos.css";
+   import "./index.css";
+   import App from "./App";
 
-```javascript
-import React from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-```
+   document.body.classList.add("slds-color-scheme--system");
 
-A React app uses a global CSS file to define styles that apply across the entire app. Use a `global.css` file as your design system entry point where you can define tokens and map them into Tailwind utilities. With this pattern, you can swap token values to rebrand without rewriting components.
+   createRoot(document.getElementById("root")!).render(
+     <StrictMode>
+       <App />
+     </StrictMode>,
+   );
+   ```
 
-### Import Tailwind and any shared styles
+   In `src/App.tsx`, import the DSR `Button` component and add it to the app UI.
 
-To create your global file, start with the Tailwind import and apply base defaults using `@layer`. Use `@layer base` to set app-wide defaults, such as for `min-h-screen, antialiasing, default borders, focus outlines, base bg/text`.
+   ```tsx
+   import { Button } from "@salesforce/design-system-react";
 
-```css
-/* global.css */
-@import "tailwindcss";
-@layer base {
-  html,
-  body,
-  #root {
-    @apply min-h-screen;
-  }
+   export default function App() {
+     return (
+       <main className="slds-p-around_medium">
+         <Button label="Edit" variant="brand" />
+       </main>
+     );
+   }
+   ```
 
-  body {
-    @apply antialiased bg-white;
-  }
-}
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-```
+   In `src/index.css`, add a small global CSS reset that sets the body margin to 0.
 
-### Define semantic design tokens in :root
+   ```css
+   body {
+     margin: 0;
+   }
+   ```
 
-Brand your app by overriding tokens. The global CSS file is where you can define the app-level tokens. For example, you can add a `.dark` block for dark-mode token overrides, which cascades automatically.
+Use the component API for structure and behavior. Avoid copying SLDS blueprint markup into React components when DSR provides an equivalent component.
 
-```css
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-}
+## Style React Components with SLDS 2 Styling Hooks
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-}
-```
+Use the SLDS 2 Styling API to customize DSR components for your app. Styling hooks support controlled changes to visual properties such as color, spacing, and typography without overriding component CSS or modifying the components themselves.
 
-### Map tokens into Tailwind theme variables
+Use styling hooks when you need to:
 
-Use `@theme` inline to map semantic tokens to utility-facing names, such as `--color-primary` and `--color-background`. This lets you write classes like `bg-background`, `text-foreground`, `border-border` in components. For more information, see the [shadcn theming documentation](https://ui.shadcn.com/docs/theming).
+- Apply a supported theme.
+- Customize supported component styling while retaining SLDS 2 structure and behavior.
 
-```css
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-```
+Keep styling customizations scoped to the documented hooks. Avoid overriding component internals or relying on a component's internal markup, because these changes can break when components are updated and can compromise accessibility.
 
-:::tip
-The `global.css` example in the [Multi-framework recipes repo](https://github.com/trailheadapps/multiframework-recipes) demonstrates how to configure Tailwind CSS with custom theme variables by using CSS custom properties.
-:::
+## Choose Another Approach
 
-## Example Conversion
+Use direct SLDS 2 CSS and component blueprints only when DSR doesn't provide the component or interaction that your app requires. With this approach, your team owns the React markup, interaction behavior, accessibility implementation, and ongoing updates.
 
-Here's an example of a `lightning-card` component for LWC that we want to convert to a shadcn Card component.
+If your app uses another component library, such as shadcn or Radix, map its theme to SLDS 2 styling hooks when you need Salesforce-aligned styling. This approach gives your existing components the same styling without a major rewrite, but it covers styling only. DSR components implement SLDS 2 designs, behavior, and accessibility, and are updated as SLDS evolves, so your team doesn't have to build and maintain those components itself.
 
-```html
-<template>
-  <lightning-card title="Account Details" icon-name="standard:account">
-    <lightning-button label="Edit" slot="actions"></lightning-button>
-    <div class="slds-p-horizontal_small">
-      <p>Account Name: Acme Corp</p>
-      <p>Industry: Technology</p>
-    </div>
-    <p slot="footer">Last Updated: March 2026</p>
-  </lightning-card>
-</template>
-```
+Build a custom visual system only when the app doesn't need to match Salesforce visual patterns.
 
-Converting a `lightning-card` to a shadcn `Card` is a move from a **template-driven** approach to a **composition-driven** approach. In LWC, the structure is defined by slots (title, actions, footer). In React with shadcn, you explicitly render every piece of the card by using sub-components: `Card, CardHeader, CardTitle, CardDescription, CardContent,` and `CardFooter`.
+## See Also
 
-```typescript
-// MyComponent.tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Building2 } from "lucide-react"; // Equivalent to standard:account
-
-export default function AccountCard() {
-  return (
-    <Card className="w-[400px]">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-blue-600" />
-          <div>
-            <CardTitle className="text-lg font-bold">Account Details</CardTitle>
-            <CardDescription>Customer Tier: Gold</CardDescription>
-          </div>
-        </div>
-        {/* Replacing slot="actions" */}
-        <Button variant="outline" size="sm">
-          Edit
-        </Button>
-      </CardHeader>
-
-      <CardContent>
-        <div className="space-y-1">
-          <p className="text-sm">Account Name: Acme Corp</p>
-          <p className="text-sm">Industry: Technology</p>
-        </div>
-      </CardContent>
-
-      <CardFooter className="border-t pt-4">
-        <p className="text-xs text-muted-foreground">Last Updated: March 2026</p>
-      </CardFooter>
-    </Card>
-  );
-}
-```
-
-Consider several styling differences between SLDS and shadcn components.
-
-- **Radius:** SLDS 1 uses a small border-radius (4px/0.25rem) for buttons and cards, while SLDS 2 uses a border-radius of 15rem. The default shadcn radius is 0.5rem.
-- **The "ring" focus indicator color:** With SLDS, focus states are often the brand blue or similar to `#0176d3` so your shadcn inputs feel native to the Lightning experience.
-- **Secondary colors:** SLDS uses light grays (`#f3f3f3`) for secondary backgrounds. shadcn's default `secondary` is often a darker gray. For more information, see the [SLDS Color Overview documentation](https://v1.lightningdesignsystem.com/guidelines/color/overview/).
-
-## Utility Classes
-
-To style your components, use [Tailwind CSS utility classes](https://tailwindcss.com/docs/styling-with-utility-classes). For example, you can use the [flexbox and grid](https://tailwindcss.com/docs/align-items) utility classes instead of the SLDS utility classes.
-
-```html
-<Card className="p-4 mb-3">
-  <div className="flex items-start justify-between gap-4">
-    <div className="flex items-start gap-3 flex-1">
-      <span className="text-yellow-500 text-xl">🟡</span>
-      <div className="flex-1 min-w-0">
-        <h4 className="font-semibold text-gray-900 truncate">
-          {application.applicantName} - {application.propertyAddress}
-        </h4>
-        <p className="text-sm text-gray-600 mt-1">Submitted: {application.submittedDate}</p>
-      </div>
-    </div>
-  </div>
-</Card>
-```
+- [Design System React (DSR)](https://github.com/salesforce/design-system-react/blob/master/README.md)
+- [Multi-Framework Recipes](https://github.com/trailheadapps/multiframework-recipes)
+- [Salesforce Lightning Design System 2](https://www.lightningdesignsystem.com/)
+- [SLDS 2 Styling API](https://www.lightningdesignsystem.com/2e1ef8501/p/58769a-lightning-design-system-2)

@@ -8,8 +8,7 @@ Agentforce Observability Measure Formulas
 These formulas show how Agentforce Observability calculates measures in the Agentforce Analytics Foundations semantic data model. Use them to understand the metrics available for reporting.
 
 REQUIRED EDITIONS
-REQUIRED EDITIONS
-Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition.
+Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition. Required add-on licenses vary by agent type.
 Session and Interaction Metrics
 Measure Formulas
 LABEL CX DESCRIPTION FIELD NAME FORMULA

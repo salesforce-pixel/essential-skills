@@ -33,7 +33,7 @@
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
@@ -111,7 +111,7 @@
 
 ### LightningTypeApiName
 
-- **Field API Name:** `ssot__LightningTypeApiName__c`
+- **Field API Name:** `LightningTypeApiName__c`
 - **Data Type:** TEXT
 - **Description:** Specifies the API name of the associated Lightning type used for the tag definition.
 
@@ -123,7 +123,7 @@
 
 ### SemanticType
 
-- **Field API Name:** `ssot__SemanticType__c`
+- **Field API Name:** `SemanticType__c`
 - **Data Type:** TEXT
 - **Description:** Specifies whether the semantic type for the tag definition is dimension or measurement.
 

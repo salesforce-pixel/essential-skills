@@ -8,8 +8,7 @@ Agentforce Observability Data Model
 The Agentforce Observability data model combines Agent Analytics and Agent Optimization data with Agentforce Session Tracing. It includes session trace logs, intents, LLM calls, feedback, and Trust Layer metrics for analyzing agent performance.
 
 REQUIRED EDITIONS
-REQUIRED EDITIONS
-Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition.
+Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition. Required add-on licenses vary by agent type.
 Data Model Elements
 
 When you turn on Agentforce Observability, the system provisions a data model in Data 360 to track agent metrics, intents, evaluations, feedback, and generated content. Elements include a data stream and its target Data Lake Object (DLO), and a semantic data model (SDM) with:
@@ -20,6 +19,8 @@ Dimensions and Measurements
 
 This illustration shows key elements.
 
+Agentforce Observability Data Model
+
 Data Model Entities
 
 The following entities make up the Agentforce Observability data model. The diagram identifies the primary analytics entities, related physical DMOs, and derived logical views.
@@ -29,13 +30,16 @@ Interactions and orchestration: AI Agent Interaction, AI Agent Interaction Step,
 Moments and evaluations: AI Agent Moment, AI Agent Moment Interaction, AI Agent Tag, AI Agent Tag Definition, AI Agent Tag Definition Association, AI Agent Tag Association, Moment Tag Association, Moment Quality Score, Session Tag Association, and Interaction Tag Association.
 Quality, feedback, and generation: AI Response Generation, AI Content Quality Category, Categorized Content Quality, AI Feedback, AI Feedback Additional Info, Gen AI Gateway Request Object Record, and Gen AI Gateway Request Object Record Content.
 Voice calls: Voice Call, when the Voice Call installation succeeds and you have Service Cloud Voice or Native Voice access. Voice Call is added automatically when you enable the Session Tracing Data Model. If you don't have that access or the installation fails, Voice Call appears gray as an unmapped object in the semantic data model.
+
+For the data model objects that receive the Observability.Agentforce tag, and the source of each object, see Agentforce Observability Tagged Data Model Objects.
+
 Voice Call Fields
 
 When Voice Call is mapped, it includes Created Date, Disconnect Reason, ID, and Quality Score.
 
 Calculated Fields
 
-The Agentforce Observability semantic layer represents the links between session tracing, interactions, moments, evaluations, and feedback. To view the model, in Data 360, go to the semantic model tab and open Agentforce Analytics Foundations. The semantic layer provides calculated fields for querying session and agent performance data. For example, understand the relationship between session duration and quality ratings by combining `Session_Count`, and `Average_Session_Duration_clc` measures with the `Quality_Score_clc` dimension, or track weekly or monthly performance trends by combining the `Unique_Sessions_clc`, and `Abandonment_Rate_clc` measures with `Session_Date dimension`.
+The Agentforce Observability semantic layer represents the links between session tracing, interactions, moments, evaluations, and feedback. To view the model, in Data 360, go to the semantic model tab and open Agentforce Analytics Foundations. The semantic layer provides calculated fields for querying session and agent performance data. For example, to understand the relationship between session duration and quality ratings, combine the Session_Count and Average_Session_Duration_clc measures with the Quality_Score_clc dimension. To track weekly or monthly performance trends, combine the Unique_Sessions_clc and Abandonment_Rate_clc measures with the Session_Date dimension.
 
 Customize the Data Model
 
@@ -60,6 +64,8 @@ The calculated field references include each field's label, description, API nam
 
 Agentforce Observability Measure Formulas
 Agentforce Observability Dimension Formulas
+Agentforce Observability Tagged Data Model Objects
+Salesforce applies the Observability.Agentforce tag to data model objects (DMOs) that exist in the dataspace. Use the tag to grant access to Agentforce Observability data.
 Understand Quality Score
 Quality Score is an out-of-the-box, LLM-based scorer in Agentforce Observability. It rates how well an agent's responses serve the user on a scale from 1, lowest, to 5, highest.
 Agentforce Observability Measure Formulas

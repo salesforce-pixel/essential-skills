@@ -8,8 +8,7 @@ Agentforce Observability Dimension Formulas
 These formulas show how Agentforce Observability calculates dimensions in the Agentforce Analytics Foundations semantic data model. Use them to understand the fields available for reporting.
 
 REQUIRED EDITIONS
-REQUIRED EDITIONS
-Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition.
+Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition. Required add-on licenses vary by agent type.
 Session Outcome and Status Fields
 Dimension Formulas
 LABEL CX DESCRIPTION FIELD NAME FORMULA

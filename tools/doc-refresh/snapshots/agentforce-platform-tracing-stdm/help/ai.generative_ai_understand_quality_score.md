@@ -8,8 +8,7 @@ Understand Quality Score
 Quality Score is an out-of-the-box, LLM-based scorer in Agentforce Observability. It rates how well an agent's responses serve the user on a scale from 1, lowest, to 5, highest.
 
 REQUIRED EDITIONS
-REQUIRED EDITIONS
-Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition.
+Agentforce Observability is available in Salesforce Enterprise, Performance, and Unlimited Editions with Salesforce Foundations or Agentforce 1 Edition. Required add-on licenses vary by agent type.
 How Quality Score Is Calculated
 IMPORTANT
 

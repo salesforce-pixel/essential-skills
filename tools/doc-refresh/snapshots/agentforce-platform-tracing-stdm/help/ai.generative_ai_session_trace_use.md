@@ -5,26 +5,25 @@ Source: https://help.salesforce.com/s/articleView?id=ai.generative_ai_session_tr
 QUICKSTART YOUR EINSTEIN GENERATIVE AI SOLUTION
 Get Insights from Agentforce Session Tracing Data
 
-To analyze Agentforce session tracing data, you can use observability dashboards, run queries, and build Data 360 reports using the data model.
+To analyze Agentforce session tracing data, you can use observability dashboards, run queries, and build Data 360 reports and dashboards using the Session Tracing Data Model (STDM).
 
 REQUIRED EDITIONS
 Available in: Enterprise, Performance, and Unlimited Editions with an Einstein for Sales, Einstein for Platform, Einstein for Service, Einstein 1 Service, or Einstein GPT Service add-on. To purchase add-ons, contact your Salesforce account executive.
 USER PERMISSIONS NEEDED
 To view and access reports and dashboards Data Cloud User
-
-To access any pre-built reports and dashboards, make sure that you have Data Cloud User permissions. See Create Data Cloud Users and Assign Permissions.
-
+NOTE To access any pre-built reports and dashboards, make sure that you have Data Cloud User permissions. See Create Data Cloud Users and Assign Permissions.
 Observability Dashboards
 
 Visualize session tracing data by using these out-of-the-box observability features:
 
-Agent Analytics analyzes your AI agents’ performance within user and agent sessions. To get started, see Set Up Agent Analytics.
-Agent Optimization allows you to inspect agent sessions from the initial user request to the agent’s resolution. To get started, see Set Up Agent Optimization.
-Example Queries
-
+Agent Analytics analyzes your AI agents’ performance within user and agent sessions. To get started, see Set Up Agentforce Observability.
+Optimize Sessions and Intents allows you to inspect agent sessions from the initial user request to the agent’s resolution. To get started, see Set Up Agent Optimization.
+Query Considerations
 To analyze Agentforce session tracing data, run queries on the applicable DMOs in the session tracing data model. See Query Data in Data 360.
-
-NOTE The query examples use the default dataspace prefix ssot__. If your Salesforce org uses a custom dataspace, replace ssot with your dataspace's prefix (for example, std).
+Query on DMOs, not DLOs, especially after your org was migrated to streaming ingestion. DMOs combine historical (batch) and new (streaming) data.
+A DMO returns data for its data space only. Therefore, query the DMO in the data space where Session Tracing is provisioned (which is default, unless it was changed to another data space in your Salesforce org).
+The query examples use the default dataspace prefix ssot__. If your Salesforce org uses a custom dataspace, replace ssot with your dataspace's prefix (for example, std).
+NOT_SET is a literal string value, not null.
 Example: Simple Query
 SELECT *
 FROM "ssot__AiAgentSession__dlm"
@@ -47,7 +46,7 @@ ssot__StartTimestamp__c
 FROM ssot__AiAgentSession__dlm s
 WHERE s.ssot__StartTimestamp__c >= current_date - INTERVAL '7' DAY
 ORDER BY s.ssot__StartTimestamp__c DESC;
-NOTE Session counts in STDM and MessagingSession can differ because each system defines a session differently. STDM records a session for each agent invocation, while MessagingSession keeps persistent context for returning authenticated users.
+NOTE Session counts in STDM and MessagingSession can differ because each system defines a session differently. STDM records a session for each agent invocation, while MessagingSession keeps a persistent context for returning authenticated users.
 Example: Get All Messages Within an Interaction
 
 This example query gets all messages (user text or agent text) within a given interaction. It searches by interaction ID.
@@ -212,7 +211,121 @@ Here are the expected results:
 
 Within a session involving one agent and one end user, each distinct logical participant should have a single AiAgentSessionParticipant record.
 Subsequent AiAgentInteractionMessage records from that participant should reference the existing participant ID, without creating duplicate session participant records.
-Your deduplication or upsert strategy should address instances in which duplicate records occur.
-Build Data 360 Reports
+Ensure that your deduplication or upsert strategy addresses instances in which duplicate records occur.
+Link Sessions to Agent Experimentation Cohorts
 
-To analyze Agentforce session trace data, build reports in Data 360 that pull relevant information from the applicable DMOs in the session tracing data model. You can use calculated insights to create metrics that can trigger alerts. To learn more, including required permissions, see Data 360 Reports and Dashboards.
+Use the Agentforce session tracing DMOs and the Experimentation data kit DMOs to see which cohort of an agent experiment to which each session was assigned.
+
+NOTE Deploy the Experimentation data kit so that it uses the experiment DMOs (AbnExperiment, AbnExperimentCohort, and AbnExperimentLog).
+
+How a Session's Cohort is Recorded
+
+When you create an agent experiment, Salesforce creates a session-level tag definition for it and one tag value per cohort. Each session the experiment assigns gets an AIAgentTagAssociation record that references its cohort's tag.
+
+EXPERIMENT OBJECT TAG RECORD IDENTIFYING VALUE
+Experiment AIAgentTagDefinition DeveloperName__c = exp_ + the experiment name in lowercase, with non-alphanumeric characters replaced by _ (max 35 characters)
+Cohort AIAgentTag Value__c = cohort_ + the cohort's developer name
+
+The Experimentation data kit also logs experiment assignments in Data 360 and adds these experiment DMOs.
+
+AI Agent Tag DMO
+
+A Data Cloud DMO that represents one allowed value of a tag definition. For experiments, there's one tag per cohort. AIAgentTag has these attributes (partial list).
+
+FIELD LABEL FIELD API NAME DATA TYPE DESCRIPTION
+AI Agent Tag Id Id__c Text Primary key.
+AI Agent Tag Definition Id AiAgentTagDefinitionId__c Text - Reference - Id (Parent) Reference to the tag definition this value belongs to.
+Value Value__c Text Tag value. For experiment cohorts: cohort_ + the cohort developer name
+Description Description__c Text Description of the tag value.
+Order OrderNumber__c Number Display order of the value within its definition.
+Is Active IsActive__c Boolean Indicates whether the value is active.
+
+AI Agent Tag Definition DMO
+
+A Data Cloud DMO that represents a tag definition, such as a scorer or an experiment. AIAgentTagDefinition has these attributes (partial list).
+
+FIELD LABEL FIELD API NAME DATA TYPE DESCRIPTION
+AI Agent Tag Definition Id Id__c Text Primary key.
+Name Name__c Text Label of the tag definition.
+Developer Name DeveloperName__c Text API name of the tag definition. For experiments: exp_ + the experiment name
+Data Type DataType__c Text Data type of the tag's values.
+Input Scope InputScope__c Text What the tag applies to, such as a session.
+Source Type SourceType__c Text What produces the tag.
+Status Status__c Text Status of the tag definition.
+
+Experiment DMO
+
+Available when the experimentation data kit is deployed. AbnExperiment (label Experiment) has these attributes (partial list).
+
+FIELD LABEL FIELD API NAME DATA TYPE DESCRIPTION
+Abn Experiment id Id__c Text Primary key.
+Name Name__c Text Experiment name.
+Developer Name DeveloperName__c Text Experiment API name.
+Experiment State ExperimentState__c Text Lifecycle state of the experiment.
+Experiment Source ExperimentSource__c Text The product that created the experiment.
+Started DateTime StartedDateTime__c Date - Time When the experiment started.
+Stopped DateTime StoppedDateTime__c Date - Time When the experiment stopped.
+
+Experiment Cohort DMO
+
+AbnExperimentCohort (label Experiment Cohort) has these attributes (partial list).
+
+FIELD LABEL FIELD API NAME DATA TYPE DESCRIPTION
+Abn Experiment Cohort id Id__c Text Primary key.
+Experiment AbnExperimentId__c Text - Reference - Id (Parent) Reference to the experiment.
+Name Name__c Text Cohort label.
+Developer Name DeveloperName__c Text Cohort API name. Matches the cohort_ suffix of the cohort's AIAgentTag value.
+Is Control IsControl__c Text Whether the cohort is the control group. Stored as text; compare to 'true'.
+Allocation Weight AllocationWeight__c Number Share of traffic assigned to the cohort.
+
+Experiment Log DMO
+
+Populated by the ExperimentationLog Ingestion API connector, with one record per assignment. AbnExperimentLog (label Experiment Log) has these attributes (partial list).
+
+FIELD LABEL FIELD API NAME DATA TYPE DESCRIPTION
+Abn Experiment Log Id Id__c Text Primary key.
+Experiment AbnExperimentId__c Text - Reference - Id (Lookup) Reference to the experiment.
+Experiment Cohort AbnExperimentCohortId__c Text - Reference - Id (Lookup) Reference to the assigned cohort.
+Individual Individualid__c Text The assigned unit's ID. For agent experiments, the AI agent session ID.
+Treatment Value TreatmentValueText__c Text Treatment value returned for the assignment.
+Request Datetime RequestDatetime__c Date - Time When the assignment was made.
+Request id Requestid__c Text ID of the assignment request.
+
+Query the Experiment Cohort Data
+
+To count the sessions in each cohort, query the tag DMOs.
+
+This example joins AIAgentTagAssociation, AIAgentTag, and AIAgentTagDefinition and returns the number of sessions for each experiment cohort.
+
+SELECT td.ssot__DeveloperName__c AS experiment,
+g.ssot__Value__c AS cohort,
+COUNT(DISTINCT a.ssot__AiAgentSessionId__c) AS sessions
+FROM ssot__AiAgentTagAssociation__dlm a
+JOIN ssot__AiAgentTag__dlm g ON g.ssot__Id__c = a.ssot__AiAgentTagId__c
+JOIN ssot__AiAgentTagDefinition__dlm td ON td.ssot__Id__c = g.ssot__AiAgentTagDefinitionId__c
+WHERE td.ssot__DeveloperName__c LIKE 'exp_%'
+GROUP BY td.ssot__DeveloperName__c, g.ssot__Value__c
+To include experiment details, such as the experiment name and whether a cohort is the control group, query the experiment DMOs.
+
+This example joins AbnExperimentLog, AbnExperimentCohort, AbnExperiment, and AIAgentSession. Replace <experiment ID> with the ID of your experiment.
+
+SELECT e.ssot__Name__c AS experiment,
+c.ssot__Name__c AS cohort,
+c.ssot__IsControl__c AS is_control,
+COUNT(DISTINCT l.ssot__Individualid__c) AS sessions
+FROM ssot__AbnExperimentLog__dlm l
+JOIN ssot__AbnExperimentCohort__dlm c ON c.ssot__Id__c = l.ssot__AbnExperimentCohortId__c
+JOIN ssot__AbnExperiment__dlm e ON e.ssot__Id__c = l.ssot__AbnExperimentId__c
+JOIN ssot__AiAgentSession__dlm s ON s.ssot__Id__c = l.ssot__Individualid__c
+WHERE l.ssot__AbnExperimentId__c = '<experiment ID>'
+GROUP BY e.ssot__Name__c, c.ssot__Name__c, c.ssot__IsControl__c
+To compare outcomes by cohort, join AIAgentInteraction, AIAgentSessionLog, or a second AIAgentTagAssociation (for example, a quality scorer) on the session ID.
+Build Data 360 Reports and Dashboards
+
+To analyze Agentforce session trace data, you can build Data 360 reports and dashboards that pull relevant information from the applicable DMOs in the session tracing data model.
+
+Build on DMOs, not DLOs, especially after your org was migrated to streaming ingestion. DMOs combine historical (batch) and new (streaming) data.
+A DMO returns data for its data space only. Therefore, build on DMOs in the data space where Session Tracing is provisioned (which is default, unless it was changed to another data space in your Salesforce org).
+You can use calculated insights to create metrics that can trigger alerts.
+
+To learn more, including required permissions, see Data 360 Reports and Dashboards.

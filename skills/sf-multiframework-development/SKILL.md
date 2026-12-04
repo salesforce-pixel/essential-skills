@@ -1,12 +1,19 @@
 ---
 name: sf-multiframework-development
-description: Build, run, deploy and package Salesforce Multi-Framework apps — React/Angular SPAs deployed as UIBundle metadata (uiBundles/, ui-bundle.json, .uibundle-meta.xml) that read and write Salesforce data through the Data SDK (@salesforce/platform-sdk). TRIGGER when the user mentions Multi-Framework, UIBundle, the reactinternalapp/reactexternalapp/angularinternalapp/angularexternalapp/reactbasic templates, *.salesforce.app, createDataSDK, gql, graphql.query/mutate, cacheControl, graphql:codegen, Data SDK extensions or labels, getCurrentApp, View SDK, platform-sdk i18n, styling a React app on Salesforce (SLDS, shadcn), CSP for scripts in a UIBundle, ACC in a React UIBundle, or embedding a UIBundle with lightning-ui-embedding. DO NOT TRIGGER for LWC or Aura components, @wire/lightning/* work, LWR sites without a UIBundle, ACC in standalone non-Salesforce apps or lightning/accApi (use agentforce-conversation-client), or externally hosted React apps using their own OAuth.
+description: Build, run, deploy and package Salesforce Multi-Framework apps — React/Angular SPAs deployed as UIBundle metadata (uiBundles/, ui-bundle.json, .uibundle-meta.xml) that read and write Salesforce data through the Data SDK (@salesforce/platform-sdk). TRIGGER when the user mentions Multi-Framework, UIBundle, the reactinternalapp/reactexternalapp/angularinternalapp/angularexternalapp/reactbasic templates, *.salesforce.app, createDataSDK, gql, graphql.query/mutate, cacheControl, graphql:codegen, Data SDK extensions or labels, getCurrentApp, View SDK, platform-sdk i18n, styling a React app on Salesforce (SLDS, design-system-react / DSR, shadcn), CSP for scripts in a UIBundle, ACC in a React UIBundle, or embedding a UIBundle with lightning-ui-embedding. DO NOT TRIGGER for LWC or Aura components, @wire/lightning/* work, LWR sites without a UIBundle, ACC in standalone non-Salesforce apps or lightning/accApi (use agentforce-conversation-client), or externally hosted React apps using their own OAuth.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 <!--
 Changelog
+1.1 — Doc refresh (2026-12-04): styling now DSR-first (DSR v11+ alpha + SLDS 2 styling
+      hooks; release-line table; shadcn demoted); UI Embedding is GA (Beta label
+      dropped); internally hosted UI Bundles support React and Angular; dirty-state
+      works on Aura-based Experience Cloud sites too (source:
+      tools/doc-refresh/snapshots/sf-multiframework-development/platform/
+      multiframework/guide/{mfw-styling,mfw-ui-embedding,multiframework-overview}.md,
+      microfrontend/guide/{internal-ui-bundles,track-unsaved-changes}.md).
 1.0 — Imported into essential-skills (2026-11-06) from the personal
       ~/.claude/skills copy. Doc sources tracked by tools/doc-refresh.
 -->
@@ -32,7 +39,7 @@ This skill digests the official guide (32 pages, fetched 2026-10-21). Generated 
 
 To add an app to an existing DX project instead, use `sf template generate ui-bundle --name X --template reactbasic|angularbasic`, and supply the CustomApplication or site metadata yourself.
 
-Choose **LWC** instead for reusable components that live natively inside Lightning pages. Multi-Framework is for self-contained full-page apps; to put one inside a Lightning page you need UI Embedding (Beta).
+Choose **LWC** instead for reusable components that live natively inside Lightning pages. Multi-Framework is for self-contained full-page apps; to put one inside a Lightning page you need UI Embedding.
 
 ## Workflow
 
@@ -91,7 +98,7 @@ Choose **LWC** instead for reusable components that live natively inside Lightni
 - `references/data-sdk-api.md`: `createDataSDK` options, every interface and type, the `fetch` wrapper, the supported endpoint table (internal vs external), LWC → Multi-Framework mapping, the surface support matrix (WebApp / Micro-Frontend / OpenAI).
 - `references/graphql-operations.md`: query/mutate parameters, inline vs `.graphql` + codegen, fragments, full create/update/delete code, refresh-after-mutation patterns, error strategies, cache control, per-request headers.
 - `references/platform-sdk-extras.md`: extensions (`labels`, `defineDataExtension`, aliases, `minApiVersion`), `getCurrentApp()`, View SDK (toast, alert, modal, navigate, dirty state, UI state, theme, resize, events), i18n and the i18next `SalesforceBackend`.
-- `references/styling-libraries-acc.md`: SLDS blueprints, design-system-react, shadcn/Tailwind `global.css` theming, lightning-card → shadcn Card conversion, CSP rules, ACC org setup and the React `embedAgentforceClient` component.
+- `references/styling-libraries-acc.md`: DSR-first styling (DSR v11+ alpha + SLDS 2 styling hooks, release lines), SLDS blueprints fallback, shadcn/Tailwind `global.css` theming, lightning-card → shadcn Card conversion, CSP rules, ACC org setup and the React `embedAgentforceClient` component.
 - `references/lifecycle.md`: testing, deploy and versioning, App Manager, access grants, microfrontend embedding, 2GP packaging (sourcemaps, `sf code-analyzer run --rule-selector uibundle`, Tooling API verification).
 - `references/sources.md`: the 32 source URLs, and **known inconsistencies in the official docs** (mangled generics, `createAccWidget` vs `embedAgentforceClient`, import-path drift, `getTheme` shape, and others). Read it before copying a sample that looks wrong.
 

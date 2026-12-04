@@ -27,7 +27,7 @@ A constructive action capable of accomplishing a subtask relevant to a topic. Ex
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
@@ -45,7 +45,7 @@ A constructive action capable of accomplishing a subtask relevant to a topic. Ex
 
 ### Description
 
-- **Field API Name:** `ssot__Description__c`
+- **Field API Name:** `Description__c`
 - **Data Type:** TEXT
 - **Description:** A description explaining the general purpose and domain of the Gen AI Function Definition.
 
@@ -63,7 +63,7 @@ A constructive action capable of accomplishing a subtask relevant to a topic. Ex
 
 ### FunctionType
 
-- **Field API Name:** `ssot__FunctionType__c`
+- **Field API Name:** `FunctionType__c`
 - **Data Type:** TEXT
 - **Description:** Invocable action types that can be used by invocation operations. Replacement of Invocation Type.
 
@@ -81,13 +81,13 @@ A constructive action capable of accomplishing a subtask relevant to a topic. Ex
 
 ### InvocationTarget
 
-- **Field API Name:** `ssot__InvocationTarget__c`
+- **Field API Name:** `InvocationTarget__c`
 - **Data Type:** TEXT
 - **Description:** Target invocation types that can be used by invocation operations.
 
 ### InvocationType
 
-- **Field API Name:** `ssot__InvocationType__c`
+- **Field API Name:** `InvocationType__c`
 - **Data Type:** TEXT
 - **Description:** Invocable action types that can be used by invocation operations.
 

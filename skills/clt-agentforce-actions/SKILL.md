@@ -19,11 +19,15 @@ description: >-
   Agent Script beyond the action parameter wiring (use agentscript), or generic LWC work
   unrelated to agent actions.
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 <!--
 Changelog
+1.1 — Doc refresh (2026-12-04): added the wrapper-Response rule for action outputs
+      (never return the CLT payload class directly from @InvocableMethod) plus its two
+      symptoms in Troubleshooting (source: tools/doc-refresh/snapshots/clt-agentforce-actions/
+      forcedotcom/sf-skills/main/skills/platform-custom-lightning-type-generate/SKILL.md).
 1.0 — Initial version (2026-11-06). Built from 17 Salesforce doc pages (Agentforce
       Developer Guide lightning-types*, global-copy, citations; Lightning Types Developer
       Guide; Metadata API LightningTypeBundle) and forcedotcom/sf-skills
@@ -93,6 +97,10 @@ If the request is clear, generate immediately — don't over-ask.
      needs is **`@AuraEnabled`** (plus `@InvocableVariable` on the action's request/response wrapper fields).
    - Supported field types: primitives (Integer, Double, Long, Date, Datetime, Time,
      String, ID, Boolean), sObjects, lists, `Map<String, …>`, user-defined classes.
+   - **Action outputs need a wrapper.** Never return the CLT payload class directly from
+     `@InvocableMethod`. Return a wrapper `Response` whose `@InvocableVariable` is typed to the
+     payload class (`@InvocableVariable global AvailableFlight result;`). Otherwise only the
+     payload's own fields become (primitive) outputs and no CLT can be bound.
    - **If the agent action already exists, delete and recreate it after changing the Apex
      to meet these rules** — otherwise the change isn't registered.
 2. **Write `schema.json`** — for Apex-based types, *only* these three keys:
@@ -184,6 +192,8 @@ Flight example: [`templates/`](templates/README.md).
 | Editor submits nothing / stale values | LWC doesn't dispatch `valuechange` with `detail.value` | Dispatch on every change with the full object |
 | Agent asks for the input as chat text | Instructions don't steer to the form | Tell the subagent to collect it through the action's input form |
 | Runtime failure in namespaced org / package | Class `public`, nested, or missing `@JsonAccess` | `global`, top-level, `@JsonAccess(serializable='always' deserializable='always')` |
+| Builder offers no CLT in Output Rendering / widget never renders | Payload class returned directly from `@InvocableMethod`, so its fields became primitive outputs | Return a wrapper `Response` with one `@InvocableVariable` typed to the payload class; bind the CLT to that output |
+| `InvocableMethod methods do not support return type of List<X>` | Payload class (with no `@InvocableVariable` fields) returned from `@InvocableMethod` | Don't annotate the payload; add the wrapper `Response` |
 | Renderer shows empty | Field not `@AuraEnabled`; LWC reading wrong path (`value.flights` vs `value`) | Annotate; log `JSON.stringify(this.value)` in Preview |
 
 ## References

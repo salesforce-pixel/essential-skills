@@ -48,7 +48,7 @@
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
@@ -84,7 +84,7 @@
 
 ### InputScope
 
-- **Field API Name:** `ssot__InputScope__c`
+- **Field API Name:** `InputScope__c`
 - **Data Type:** TEXT
 - **Description:** Specifies where this tag is applied, such as sessions, moments, or interactions.
 

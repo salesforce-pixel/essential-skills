@@ -8,7 +8,7 @@ Whether you speed up development with Agentforce Vibes or use your own tooling, 
 - Include Salesforce data and Salesforce CMS content in the app.
 - Add features including search, authentication, and the Agentforce Conversation Client.
 - Preview, deploy, and manage your app, and then access it from the App Launcher or the Salesforce mobile app.
-- Embed your app as a microfrontend in Lightning Experience or Experience Cloud site pages (Beta).
+- Embed your app as a microfrontend in Lightning Experience or Experience Cloud site pages.
 
 ## How Salesforce Multi-Framework Works
 
@@ -84,7 +84,7 @@ After you scaffold an app, you connect it to Salesforce and extend it with platf
 - **Authentication**: Use Salesforce credentials for internal apps, or Experience Cloud guest and authenticated access for external apps.
 - **Agentforce Conversation Client**: Embed conversational AI interactions in your app.
 
-## Embed Your App in Other Salesforce Experiences (Beta)
+## Embed Your App in Other Salesforce Experiences
 
 Beyond running as a standalone app, you can use Salesforce Microfrontends (UI Embedding) to embed your deployed internal app as a microfrontend inside a Lightning page or an Experience Cloud site. Salesforce hosts your app in a secure, sandboxed iframe and gives it a channel to exchange data, styling, and lifecycle events with the surrounding page.
 

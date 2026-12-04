@@ -2,13 +2,13 @@
 
 The AiAgentTagDefAssoc object is a Salesforce standard object that you can ingest and map to Data Model Objects (DMOs) for use in Data Cloud-powered features and agents.
 
-![Object Mapping Diagram for AiAgentTagDefAssoc](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentTagDefAssoc_obj_mappings_v2.svg)
+![Object Mapping Diagram for AiAgentTagDefAssoc](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentTagDefAssoc_obj_mappings_v3.svg)
 
 ## Mappings to the AiAgentTagDefinitionAssociation DMO Object
 
 The AiAgentTagDefAssoc DLO is mapped to the [AiAgentTagDefinitionAssociation DMO](/docs/data/data-cloud-dmo-mapping/guide/c360dm-si-aiagenttagdefinitionassociationdmo-dmo.md).
 
-![Mapping diagram for AiAgentTagDefAssoc DLO to AiAgentTagDefinitionAssociation DMO](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentTagDefAssoc_to_AiAgentTagDefinitionAssociationDmo_def_v2.svg)
+![Mapping diagram for AiAgentTagDefAssoc DLO to AiAgentTagDefinitionAssociation DMO](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentTagDefAssoc_to_AiAgentTagDefinitionAssociationDmo_def_v3.svg)
 
 - The AiAgentTagDefAssoc DLO field **AiAgentApiName** maps to the AiAgentTagDefinitionAssociation DMO Object **AiAgentApiName** field.
 - The AiAgentTagDefAssoc DLO field **Id** maps to the AiAgentTagDefinitionAssociation DMO Object **Id** field.

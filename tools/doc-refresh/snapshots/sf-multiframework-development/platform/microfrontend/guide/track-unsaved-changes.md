@@ -9,7 +9,7 @@ From inside the embedded app (the guest), you use the view SDK to mark the view 
 ## Prerequisites
 
 - Your app is embedded with `lightning-ui-embedding` and loads successfully.
-- Your app runs in Lightning Experience or an LWR-based Experience Cloud site. These surfaces observe the dirty-state signal natively.
+- Your app runs in Lightning Experience or an Experience Cloud site (LWR-based or Aura-based). These surfaces observe the dirty-state signal natively.
 
 :::note
 Dirty-state tracking isn't supported in the Salesforce mobile app.

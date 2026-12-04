@@ -68,13 +68,13 @@ config:
 
 The `runtime` block is a sub-block of [Config](#config-block) that controls the agent's runtime behavior.
 
-| Parameter               | Description                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `streaming`             | Controls whether the agent's response is streamed to the client incrementally as it's produced. When `False`, the response is delivered as a single chunk.**When to use:** Leave on (or omit) for interactive chat and voice channels where customers expect the reply to appear progressively. Set to `False` for clients or integrations that only consume a single completed message.                                              |
-| `thought_chunks`        | Controls whether the agent's step-by-step thinking is streamed alongside its responses. When `True`, clients that render "thinking" output can display it during the turn.**When to use:** Enable when your client renders reasoning to the customer or to developers (for example, an "agent is thinking" panel or a debug view). Disable for customer-facing surfaces where exposing internal reasoning is undesirable.             |
-| `citation`              | Controls the citation-enrichment post-processing step, which annotates knowledge-based answers with references to their source. Set to `False` to skip citation enrichment.**When to use:** Leave on for knowledge-grounded agents where customers benefit from seeing or clicking through to the source. Disable for channels that can't render citations, or when the extra post-processing latency isn't worth it.                 |
-| `groundedness`          | By default, Agentforce checks the LLM's responses against source content. This extra step takes some time but reduces the chance of hallucinations. Set to `False` to turn this check off.**When to use:** Leave on for knowledge-heavy agents where reducing hallucinations matters. Disable when you need faster responses and have accepted the tradeoff, or when you've confirmed the check isn't adding value for your use case. |
-| `reset_to_initial_node` | When `True`, each new customer turn restarts at the start_agent block, instead of resuming where the previous turn left off.**When to use:** Enable for stateless, one-shot Q&A or planner-style agents that should re-plan from scratch every turn. Leave off (the default) for multi-turn flows that need to resume mid-conversation.                                                                                               |
+| Parameter               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `streaming`             | Controls whether the agent's response is streamed to the client incrementally as it's produced. When `False`, the response is delivered as a single chunk.**When to use:** Leave on (or omit) for interactive chat and voice channels where customers expect the reply to appear progressively. Set to `False` for clients or integrations that only consume a single completed message.                                                                                                                                                                    |
+| `thought_chunks`        | Controls whether the agent's step-by-step thinking is streamed alongside its responses. When `True`, clients that render "thinking" output can display it during the turn.**When to use:** Enable when your client renders reasoning to the customer or to developers (for example, an "agent is thinking" panel or a debug view). Disable for customer-facing surfaces where exposing internal reasoning is undesirable.                                                                                                                                   |
+| `citation`              | Controls the citation-enrichment post-processing step, which annotates knowledge-based answers with references to their source. Set to `False` to skip citation enrichment.**When to use:** Leave on for knowledge-grounded agents where customers benefit from seeing or clicking through to the source. Disable for channels that can't render citations, or when the extra post-processing latency isn't worth it.                                                                                                                                       |
+| `groundedness`          | By default, Agentforce checks the LLM's responses against source content. This extra step takes some time but reduces the chance of hallucinations. Set to `False` to turn this check off.**When to use:** Leave on for knowledge-heavy agents where reducing hallucinations matters. Disable when you need faster responses and have accepted the tradeoff, or when you've confirmed the check isn't adding value for your use case.                                                                                                                       |
+| `reset_to_initial_node` | Controls where each new customer turn starts. When `True` (the default), each turn restarts at the `start_agent` block, which routes the conversation to the right subagent. When `False`, each turn resumes in the subagent where the previous turn left off. **When to use:** Leave on (or omit) for most agents so that `start_agent` re-evaluates routing on every turn. Set to `False` when you want the conversation to stay in the current subagent across turns without an extra routing hop, and your subagents handle all transitions themselves. |
 
 ```sfdocs-code {"lang":"agentscript", "title": "Runtime Block"}
 config:
@@ -84,7 +84,7 @@ config:
         thought_chunks: False
         citation: True
         groundedness: True
-        reset_to_initial_node: False
+        reset_to_initial_node: True
 ```
 
 ## File Upload Sub-Block
@@ -189,22 +189,22 @@ The block has two independent directions: `inbound` configures the speech-to-tex
 
 The `voice` variant supports these variables. All paths are relative to `modality voice:`, and all variables are optional. The table lists general and listening (`inbound`) variables first, then speaking (`outbound`) variables.
 
-| Variable                                                                       | Type            | Range      | Description                                                                                                                                                                                                                                                                       |
-| :----------------------------------------------------------------------------- | :-------------- | :--------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `language.default_locale`                                                      | string          |            | Voice locale. If a voice `language` block is present, provide a supported default locale. The top-level `language` block separately configures the agent's text languages.                                                                                                        |
-| `language.additional_locales`                                                  | list of strings |            | Explicit list of additional voice locales. Also declare them in the top-level text `language` block.                                                                                                                                                                              |
-| `language_settings.<locale>.inbound` and `language_settings.<locale>.outbound` | block           |            | Per-locale overrides with the same structure as `inbound` and `outbound`.                                                                                                                                                                                                         |
-| `inbound.filler_words_detection`                                               | boolean         |            | When `True`, filler words (like "um" and "uh") are included in the transcript. When `False`, common filler words are left out.                                                                                                                                                    |
-| `inbound.keywords`                                                             | list of strings |            | Keywords that improve recognition of domain-specific terms.                                                                                                                                                                                                                       |
-| `inbound.model.id`                                                             | string          |            | Listening (STT) model identifier, where supported for the target locale and org. See [Models for Listening](ascript-voice.md#models-for-listening-inbound-speech-to-text).                                                                              |
-| `inbound.model.parameters`                                                     | block           |            | Listening (STT) model settings. The runtime can filter or ignore settings it doesn't support.                                                                                                                                                                                     |
-| `outbound.persona_id`                                                          | string          |            | The catalog identifier of a persona that's compatible with the model and locale. Omit it to use the locale's default persona. Don't substitute a provider voice ID or a voice name. See [Voice Catalog for Agentforce Voice](ascript-voice-catalog.md). |
-| `outbound.model.id`                                                            | string          |            | Speaking (TTS) model identifier supported for the target locale and org. If omitted, model selection follows the locale's default. See [Models for Speaking](ascript-voice.md#models-for-speaking-outbound-text-to-speech).                             |
-| `outbound.model.parameters`                                                    | block           |            | Scalar model settings. The parser accepts them without checking every model-specific name or range, and the runtime can filter or ignore them.                                                                                                                                    |
-| `outbound.model.parameters.speed`                                              | number          | 0.7 to 1.2 | Speech rate for models that honor it, such as Flash v2 and v2.5. v3 Conversational doesn't use it. These are runtime-supported values, not a range the parser enforces.                                                                                                           |
-| `outbound.pronunciations`                                                      | list            |            | Custom pronunciations for specialized words or names. Each entry needs `grapheme` (written form), `phoneme` (phonetic spelling), and `type` (`"IPA"` or `"CMU"`).                                                                                                                 |
-| `outbound.filler_sentences`                                                    | list            |            | Short phrases the agent says while an action runs, so the customer doesn't hear dead air. Each entry has `waiting`, a list of strings.                                                                                                                                            |
-| `additional_configs`                                                           | block           |            | Container for `speak_up_config`, `endpointing_config`, and `beepboop_config`. A direct child of `modality voice`. See [Additional Configs](#additional-configs).                                                                                                                  |
+| Variable                                                                       | Type            | Range      | Description                                                                                                                                                                                                                                                                                |
+| :----------------------------------------------------------------------------- | :-------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language.default_locale`                                                      | string          |            | Voice locale. If a voice `language` block is present, provide a supported default locale. The top-level `language` block separately configures the agent's text languages.                                                                                                                 |
+| `language.additional_locales`                                                  | list of strings |            | Explicit list of additional voice locales. Also declare them in the top-level text `language` block.                                                                                                                                                                                       |
+| `language_settings.<locale>.inbound` and `language_settings.<locale>.outbound` | block           |            | Per-locale overrides with the same structure as `inbound` and `outbound`. A `pronunciations` list here replaces the agent-level list for that locale.                                                                                                                                      |
+| `inbound.filler_words_detection`                                               | boolean         |            | When `True`, filler words (like "um" and "uh") are included in the transcript. When `False`, common filler words are left out.                                                                                                                                                             |
+| `inbound.keywords`                                                             | list of strings |            | Keywords that improve recognition of domain-specific terms.                                                                                                                                                                                                                                |
+| `inbound.model.id`                                                             | string          |            | Listening (STT) model identifier, where supported for the target locale and org. See [Models for Listening](ascript-voice.md#models-for-listening-inbound-speech-to-text).                                                                                       |
+| `inbound.model.parameters`                                                     | block           |            | Listening (STT) model settings. The runtime can filter or ignore settings it doesn't support.                                                                                                                                                                                              |
+| `outbound.persona_id`                                                          | string          |            | The catalog identifier of a persona that's compatible with the model and locale. Omit it to use the locale's default persona. Don't substitute a provider voice ID or a voice name. See [Voice Catalog for Agentforce Voice](ascript-voice-catalog.md).          |
+| `outbound.model.id`                                                            | string          |            | Speaking (TTS) model identifier supported for the target locale and org. If omitted, model selection follows the locale's default. See [Models for Speaking](ascript-voice.md#models-for-speaking-outbound-text-to-speech).                                      |
+| `outbound.model.parameters`                                                    | block           |            | Scalar model settings. The parser accepts them without checking every model-specific name or range, and the runtime can filter or ignore them.                                                                                                                                             |
+| `outbound.model.parameters.speed`                                              | number          | 0.7 to 1.2 | Speech rate for models that honor it, such as Flash v2 and v2.5. v3 Conversational doesn't use it. These are runtime-supported values, not a range the parser enforces.                                                                                                                    |
+| `outbound.pronunciations`                                                      | list            |            | Custom pronunciations for specialized words or names. Each entry needs `grapheme` (written form), `phoneme` (phonetic spelling), and `type` (`"IPA"` or `"CMU"`). Applies only to the default voice language. For other languages, add a list under `language_settings.<locale>.outbound`. |
+| `outbound.filler_sentences`                                                    | list            |            | Short phrases the agent says while an action runs, so the customer doesn't hear dead air. Each entry has `waiting`, a list of strings.                                                                                                                                                     |
+| `additional_configs`                                                           | block           |            | Container for `speak_up_config`, `endpointing_config`, and `beepboop_config`. A direct child of `modality voice`. See [Additional Configs](#additional-configs).                                                                                                                           |
 
 Include all three pronunciation properties (`grapheme`, `phoneme`, and `type`) in every pronunciation entry, and use uppercase `IPA` or `CMU` for the `type`. A missing `grapheme` or `phoneme` causes an error. A missing `type` silently drops the entry, so a successful compile doesn't prove the pronunciation was kept.
 
@@ -307,6 +307,67 @@ connection messaging:
 ```
 
 You can use the connection block alongside the [@utils.escalate](reference/ascript-ref-utils.md#utilsescalate) command.
+
+### Connection Identifiers
+
+The name after the `connection` keyword is the connection's identifier. Other parts of your script use that identifier to refer to the connection. For example, a [render rule](reference/ascript-ref-render-rules.md) uses `when @connection.<name>` to choose a response format for an action on that connection.
+
+The connection must be declared in the script. If it isn't, a reference to it causes an undefined-reference error. To add a connection, in the file tree of Agentforce Builder, click **Connections** > **+ Add Connections**.
+
+For standard connections, use these identifiers.
+
+| Connection       | Block declaration                 | Reference                         |
+| ---------------- | --------------------------------- | --------------------------------- |
+| Messaging        | `connection messaging:`           | `@connection.messaging`           |
+| Enhanced Chat v2 | `connection customer_web_client:` | `@connection.customer_web_client` |
+
+### Reference a Custom Connection
+
+A custom connection can appear in your script in two ways: as a local copy or as a direct reference.
+
+#### Local Copy
+
+Add the custom connection from the asset library in Agentforce Builder. Agentforce Builder converts the connection's org metadata into Agent Script, including its inputs, reasoning instructions, and response formats. The script holds a copy. Editing it doesn't change the connection in your org. If you add the same connection from the asset library again, you get the version saved in the org.
+
+```sfdocs-code {"lang":"agentscript", "title": "Custom Connection Local Copy"}
+connection batman:
+    adaptive_response_allowed: True
+    label: "Batman Connection"
+    reasoning:
+        instructions: |
+            Always use {!@response_actions.bat_text} for every response.
+        response_actions:
+            bat_text: @response_formats.bat_text
+    response_formats:
+        bat_text:
+            label: "Bat Text"
+            description: "Always use this for any response."
+            inputs:
+                message: string
+                    description: "The response message to the user."
+                    is_required: True
+```
+
+:::note
+Agent Script converts the connection's developer name to snake_case, so `Batman` becomes `batman`. If the developer name includes IDs, they appear in the script name. The name must exactly match the developer name of the connection in your org, including case.
+:::
+
+#### Direct Reference
+
+Declare the connection by its developer name and set no instructions or formats in the script.
+
+```sfdocs-code {"lang":"agentscript", "title": "Custom Connection Direct Reference"}
+connection Batman:
+    adaptive_response_allowed: True
+```
+
+:::note
+Don't declare instructions or response formats in the block. If you do, the block becomes a local copy, and the script's definitions override the org's.
+:::
+
+### Control How Actions Render on a Connection
+
+To fix the response format an action uses on a connection, see [Render Rules](reference/ascript-ref-render-rules.md). To branch your agent's logic on the current connection at runtime, use the [`@system_variables.current_connection`](reference/ascript-ref-variables-system.md#current_connection) system variable instead.
 
 ## Subagent Blocks
 
@@ -470,5 +531,6 @@ For more guidance on how to use the start agent block for subagent routing and f
 
 - [Agent Script Patterns](patterns/ascript-patterns.md)
 - [Agent Script Reference](reference/ascript-reference.md)
-- [Configure Models in Agent Script](ascript-model.md)
+- [Configure Reasoning Models in Agent Script](ascript-model.md)
+- [Configure Background Process Models in Agent Script](ascript-processor-models.md)
 - [Configure Voice Models in Agent Script](ascript-voice.md)

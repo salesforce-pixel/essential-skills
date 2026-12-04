@@ -2,13 +2,13 @@
 
 The AiAgentSessionTag object is a Salesforce standard object that you can ingest and map to Data Model Objects (DMOs) for use in Data Cloud-powered features and agents.
 
-![Object Mapping Diagram for AiAgentSessionTag](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentSessionTag_obj_mappings_v2.svg)
+![Object Mapping Diagram for AiAgentSessionTag](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentSessionTag_obj_mappings_v3.svg)
 
 ## Mappings to the AiAgentTagAssociation DMO Object
 
 The AiAgentSessionTag DLO is mapped to the [AiAgentTagAssociation DMO](/docs/data/data-cloud-dmo-mapping/guide/c360dm-si-aiagenttagassociationdmo-dmo.md).
 
-![Mapping diagram for AiAgentSessionTag DLO to AiAgentTagAssociation DMO](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentSessionTag_to_AiAgentTagAssociationDmo_def_v2.svg)
+![Mapping diagram for AiAgentSessionTag DLO to AiAgentTagAssociation DMO](https://a.sfdcstatic.com/developer-website/sfdocs/data-cloud/media/data-cloud-dmo-mapping/standard_mappings/AiAgentSessionTag_to_AiAgentTagAssociationDmo_def_v3.svg)
 
 - The AiAgentSessionTag DLO field **Id** maps to the AiAgentTagAssociation DMO Object **Id** field.
 - The AiAgentSessionTag DLO field **AiTagDefAssocId** maps to the AiAgentTagAssociation DMO Object **AiAgentTagDefinitionAssociationId** field.

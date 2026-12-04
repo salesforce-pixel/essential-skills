@@ -17,7 +17,7 @@ Sources: `multiframework-overview`, `mfw-setup`, `mfw-quick-start`, `mfw-generat
 | Use for | Integrated, reusable, composable components in Lightning Experience, Experience Builder sites, mobile | Self-contained SPAs or highly customised experiences with Salesforce as host and data source |
 | Integration | Native: data binding, LDS, Apex | Through Data SDK / GraphQL / UI API |
 | Performance | Optimised for the Salesforce UI | Depends heavily on API design and data retrieval strategy |
-| Component reuse | Across LWC projects and Lightning Experience | Inside the app; embedding in Lightning needs Microfrontend support (UI Embedding, Beta) |
+| Component reuse | Across LWC projects and Lightning Experience | Inside the app; embedding in Lightning needs Microfrontend support (UI Embedding) |
 
 ### Development approaches
 
@@ -25,7 +25,7 @@ Sources: `multiframework-overview`, `mfw-setup`, `mfw-quick-start`, `mfw-generat
 - **Builder Central (Beta)**: low-code, natural-language app builder in Setup; produces React apps.
 - **Your own tooling** (Claude Code, Cursor, …): it's a standard Salesforce DX project with an npm build.
 
-Features you can add: Salesforce data (Data SDK), Salesforce CMS content, object search, authentication (Salesforce credentials internally; Experience Cloud guest/authenticated externally), Agentforce Conversation Client, embedding as a microfrontend (Beta).
+Features you can add: Salesforce data (Data SDK), Salesforce CMS content, object search, authentication (Salesforce credentials internally; Experience Cloud guest/authenticated externally), Agentforce Conversation Client, embedding as a microfrontend.
 
 ## Org setup
 

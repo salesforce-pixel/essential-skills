@@ -15,11 +15,15 @@ description: >-
   ADLC workflow and CLI commands; this skill is the language grounding plus
   supporting metadata/deploy reference.
 metadata:
-  version: "2.2"
+  version: "2.3"
 ---
 
 <!--
 Changelog
+2.3 — Automated copy-replace refresh from the live doc site (2026-12-04).
+      • 5 page(s) changed, 4 new.
+      • Changed: ascript-blocks, ascript-model, ascript-patterns, ascript-ref-actions, ascript-voice.
+      • New (indexed): ascript-patterns-render-rules, ascript-processor-models, ascript-ref-render-rules, ascript-safety-protections.
 2.2 — Automated copy-replace refresh from the live doc site (2026-11-06).
       • 14 page(s) changed.
       • First run of tools/doc-refresh: all 52 pages now come from the live site
@@ -136,7 +140,7 @@ Changelog
 
 Authoritative documentation bundle for **Salesforce Agent Script** (the language for
 building Agentforce agents in Agentforce Builder). Source: official Salesforce docs under `references/`, all
-pages copy-replaced from the live doc site on 2026-11-06 (pages listed in
+pages copy-replaced from the live doc site on 2026-12-04 (pages listed in
 `llms-genai.txt` plus pinned examples/deploy-metadata pages; see `tools/doc-refresh/`).
 
 Use this to ground any Agent Script you write or review against correct syntax and
@@ -164,6 +168,8 @@ file relevant to the task rather than loading everything.
   `reasoning`.
 - `references/ascript-flow.md` — Flow of control: how reasoning loops, transitions, and deterministic execution interleave.
 - `references/ascript-model.md` — `model_config`: overriding the org-default model and tuning `temperature` / `max_tokens` / `top_p` per agent/subagent/router, supported models, `EinsteinHyperClassifier`.
+- `references/ascript-processor-models.md` — Background process models: configuring the models behind the processes Agentforce runs before/after a subagent's reasoning loop (e.g. grounding check, progress messages).
+- `references/ascript-safety-protections.md` — Tuning the built-in safety classifications that check every user message and halt with a safe refusal before the LLM runs.
 - `references/ascript-manage.md` — Managing/lifecycle of Agent Script agents.
 - `references/ascript-voice.md` — Configuring voice agents (`modality voice`): TTS models, per-language settings, pronunciation dictionary, legacy-to-nested key map, handling caller interruptions.
 - `references/ascript-voice-catalog.md` — Voice catalog index; per-model persona/Voice ID lists in `ascript-voice-catalog-v3-conversational.md`, `-flash-2.md`, `-flash-2-5.md`, `-kotoba.md`.
@@ -182,6 +188,7 @@ file relevant to the task rather than loading everything.
 - `ascript-ref-expressions.md` — Conditional expressions (`if`/`else`) for execution paths and utterances.
 - `ascript-ref-operators.md` — Comparison/logical/arithmetic operators (`==`, `!=`, `is None`, etc.).
 - `ascript-ref-before-after-reasoning.md` — `before_reasoning` / `after_reasoning` blocks.
+- `ascript-ref-render-rules.md` — Render rules: different action output formats per channel/connection (e.g. rich-text link on Messaging, default on web).
 
 ## Patterns — how to do common things (`references/patterns/`)
 
@@ -197,6 +204,7 @@ file relevant to the task rather than loading everything.
 - `ascript-patterns-multi-turn.md` — Multi-turn conversation handling.
 - `ascript-patterns-resource-references.md` — Referencing resources (`@subagent`, `@actions`, `@variables`).
 - `ascript-patterns-system-overrides.md` — Overriding system instructions per subagent.
+- `ascript-patterns-render-rules.md` — Tailoring an action's output UI per connection with render rules.
 
 ## Examples — complete agents
 
@@ -226,5 +234,5 @@ ADLC workflow itself (still `developing-agentforce`'s job).
   each keyword against `reference/ascript-reference.md`.
 - `.agent` files in a Salesforce DX project live under an `aiAuthoringBundle`; use the
   developing-agentforce skill + `sf agent` CLI for generate/preview/publish/test/deploy.
-- These docs are a local snapshot (live site 2026-11-06). If
+- These docs are a local snapshot (live site 2026-12-04). If
   something looks newer in the org, trust the org and flag the discrepancy.

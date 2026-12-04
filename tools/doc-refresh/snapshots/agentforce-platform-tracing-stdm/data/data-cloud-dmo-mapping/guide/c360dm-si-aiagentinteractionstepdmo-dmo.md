@@ -53,6 +53,7 @@
 - [SessionId](#sessionid)
 - [StartTimestamp](#starttimestamp)
 - [SubType](#subtype)
+- [TagMetadataTxt](#tagmetadatatxt)
 - [TelemetryTraceSpanId](#telemetrytracespanid)
 - [TopicApiName](#topicapiname)
 
@@ -76,13 +77,13 @@
 
 ### cdp_sys_record_currency
 
-- **Field API Name:** `ssot__cdp_sys_record_currency__c`
+- **Field API Name:** `cdp_sys_record_currency__c`
 - **Data Type:** TEXT
 - **Description:** System-generated metadata field that stores a 3-letter ISO currency code.
 
 ### ConversationId
 
-- **Field API Name:** `ssot__ConversationId__c`
+- **Field API Name:** `ConversationId__c`
 - **Data Type:** TEXT
 - **Description:** Optional foreign-key relationship with the Conversation Entity.
 
@@ -214,13 +215,13 @@
 
 ### ParticipantIndividualId
 
-- **Field API Name:** `ssot__ParticipantIndividualId__c`
+- **Field API Name:** `ParticipantIndividualId__c`
 - **Data Type:** TEXT
 - **Description:** Reference to the Individual record that represents the participant. Populated only if the participant record's DMO type is Individual.
 
 ### ParticipantUserId
 
-- **Field API Name:** `ssot__ParticipantUserId__c`
+- **Field API Name:** `ParticipantUserId__c`
 - **Data Type:** TEXT
 - **Description:** Reference to the User record that represents the participant. Populated only if the participant record's DMO type is User.
 
@@ -244,7 +245,7 @@
 
 ### SessionId
 
-- **Field API Name:** `ssot__SessionId__c`
+- **Field API Name:** `SessionId__c`
 - **Data Type:** TEXT
 - **Description:** Reference to the specific AiAgentSession in which this step is involved.
 
@@ -256,9 +257,15 @@
 
 ### SubType
 
-- **Field API Name:** `ssot__SubType__c`
+- **Field API Name:** `SubType__c`
 - **Data Type:** TEXT
 - **Description:** The subtype of the step that provides additional classification within the step type.
+
+### TagMetadataTxt
+
+- **Field API Name:** `TagMetadataTxt__c`
+- **Data Type:** TEXT
+- **Description:** Free-form JSON tags (For e.g. sensitive-data detection results) for the associated Insight payload.
 
 ### TelemetryTraceSpanId
 
@@ -268,6 +275,6 @@
 
 ### TopicApiName
 
-- **Field API Name:** `ssot__TopicApiName__c`
+- **Field API Name:** `TopicApiName__c`
 - **Data Type:** TEXT
 - **Description:** Developer name of a subagent or (in multi-agent solutions) a connected subagent, at the AiAgentInteractionStep level. Defaults to NOT_SET in some scenarios, such as when the agent router in an orchestrator agent coordinates multiple subagents within a single interaction.

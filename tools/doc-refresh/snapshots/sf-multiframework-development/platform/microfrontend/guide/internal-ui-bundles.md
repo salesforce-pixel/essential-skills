@@ -1,10 +1,8 @@
-# Embed an Internally Hosted App as a UI Bundle (Beta)
+# Embed an Internally Hosted App as a UI Bundle
 
 Host your app inside Salesforce infrastructure instead of on your own domain, and embed it with the same `lightning-ui-embedding` component you use for external apps. An internally hosted app is packaged as a UI Bundle, deployed to your org, and served from the Salesforce-managed `*.salesforce.app` domain.
 
 :::note
-*Embedding internally hosted UI Bundles is a pilot or beta service that is subject to the Beta Services Terms at [Agreements - Salesforce.com](https://www.salesforce.com/company/legal/agreements/) or a written Unified Pilot Agreement if executed by Customer, and applicable terms in the [Product Terms Directory](https://ptd.salesforce.com/). Use of this pilot or beta service is at the Customer's sole discretion.*
-
 Some capabilities described elsewhere for UI Embedding aren't available for internally hosted bundles in this release, and embedding a bundle currently requires manual Trusted URL and CSP configuration. See the prerequisites and limitations below.
 :::
 
@@ -45,7 +43,7 @@ In your wrapper component, set the embedding component's `src` to the bundle's f
 
 ## Limitations in This Release
 
-- **React only.** As of now, React UI Bundles are generally available; Angular and Vue support is coming next.
+- **React and Angular only.** You can build UI Bundles with React or Angular. Vue support is coming next.
 - **Explicit URL only.** Dynamic URL resolution and packaging aren't available. You reference the bundle by its full `*.salesforce.app` URL.
 - **App Builder supports Lightning web components only.** You can't drag React, Angular, or Vue UI Bundles onto a page in App Builder in this release.
 - **Manual CSP configuration.** The Trusted URL and CSP settings above are configured manually in this release. Salesforce plans to handle them automatically in a later release.

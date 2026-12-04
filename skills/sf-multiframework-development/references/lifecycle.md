@@ -75,13 +75,15 @@ Troubleshooting:
 - **Not in the App Launcher**: check `target`/`uiBundle` wiring, the permission set or profile, deployed and `isActive` = true.
 - **Opens but no data**: object/field-level access is missing.
 
-## Embed as a microfrontend (Beta)
+## Embed as a microfrontend
 
 UI Embedding hosts the app in a sandboxed iframe through the `lightning-ui-embedding` base component, with a typed channel for styling, sizing and lifecycle signals (the View SDK, see `platform-sdk-extras.md`).
 
 1. Deploy the bundle and grant access, open it from the App Launcher, and copy its full `*.salesforce.app` URL.
 2. Write a thin LWC that renders `<lightning-ui-embedding>` with `src` set to that URL.
 3. Add the LWC to a Lightning page or an Experience Cloud site page.
+
+Internally hosted bundles: React and Angular are supported (Vue is coming). Reference the bundle by its explicit `*.salesforce.app` URL (no dynamic URL resolution or packaging), and configure Trusted URL and CSP manually.
 
 Wrapper details, error states and the View SDK are covered in the Microfrontend guide: <https://developer.salesforce.com/docs/platform/microfrontend/guide/get-started.md> and <https://developer.salesforce.com/docs/platform/microfrontend/guide/internal-ui-bundles.md>.
 
