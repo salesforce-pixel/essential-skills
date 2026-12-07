@@ -25,6 +25,14 @@ repo's fetching-salesforce-docs extractor, which provisions its own runtime).
 Usage:
   python3 tools/doc-refresh/refresh.py [--skill NAME ...] [--dry-run] [--bump]
                                        [--summary out.md] [--json out.json]
+  python3 tools/doc-refresh/refresh.py --track SKILL FIRST_PAGE_URL
+                                       [--match REGEX] [--index LLMS_TXT_URL] [--dry-run]
+
+--track adds a doc set to sources.json from one page of it: it finds the product
+llms.txt that lists the page (via the master https://developer.salesforce.com/docs/llms.txt)
+and adds an index source matching every page in the page's folder (e.g.
+^platform/multiframework/guide/), so new chapters are picked up on every refresh.
+It only edits sources.json; run --skill SKILL afterwards to fetch the snapshots.
 """
 
 import argparse
@@ -47,6 +55,8 @@ SNAPSHOT_ROOT = os.path.join(HERE, "snapshots")
 EXTRACTOR = os.path.join(REPO_ROOT, "skills", "fetching-salesforce-docs", "scripts", "extract_salesforce_doc.py")
 USER_AGENT = "essential-skills-doc-refresh/1.1 (+https://github.com/salesforce-pixel/essential-skills)"
 SITE = "https://developer.salesforce.com"
+MASTER_INDEX = SITE + "/docs/llms.txt"
+MASTER_LINK_RE = re.compile(r"\((https://developer\.salesforce\.com/docs/llms-[^)\s]+\.txt)\)")
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 LINKED_IMAGE_RE = re.compile(r"\[!\[([^\]]*)\]\([^)]*\)\]\(([^)]*)\)")
@@ -303,6 +313,142 @@ def refresh_curated(name, cfg, dry_run, today):
             "removed": sorted(removed), "failed": bad, "version": None}
 
 
+# ---------------------------------------------------------------- --track
+
+def doc_path(url):
+    """developer.salesforce.com page URL -> index path (after /docs/, no .md), e.g.
+    platform/multiframework/guide/multiframework-overview."""
+    u = urllib.parse.urlparse(url.strip())
+    if u.netloc != "developer.salesforce.com" or not u.path.startswith("/docs/"):
+        raise SystemExit(f"--track: {url} is not a developer.salesforce.com/docs/ page. Only those are "
+                         "listed in the llms.txt indexes; add it to a skill's sources[].urls instead.")
+    path = re.sub(r"\.(md|html?)$", "", u.path[len("/docs/"):].rstrip("/"))
+    if path.startswith("atlas."):
+        raise SystemExit(f"--track: {url} is an old-style atlas URL, which the llms.txt indexes don't list. "
+                         "Most atlas pages also exist under a new path that is indexed, e.g. "
+                         "atlas.en-us.apexref.meta/apexref/apex_namespace_sfsqlquery.htm -> "
+                         "platform/apex-ref/references/apex-ref/apex-namespace-sfsqlquery.md. Track that URL "
+                         "instead, or add the atlas URL to a skill's sources[].urls.")
+    return path
+
+
+def in_index(path, pages):
+    """A page the index lists, or a folder it lists pages under."""
+    return path in pages or any(p.startswith(path + "/") for p in pages)
+
+
+def index_pages(index_url):
+    """{path: url} for every .md page an llms.txt lists."""
+    return {m.group(2): m.group(1) for m in INDEX_LINK_RE.finditer(fetch_markdown(index_url))}
+
+
+def find_index(path, workers=8):
+    """Product llms.txt URL(s) that list `path`, searched via the master index."""
+    indexes = sorted(set(MASTER_LINK_RE.findall(fetch_markdown(MASTER_INDEX))))
+    if not indexes:
+        raise SystemExit(f"--track: no product indexes found in {MASTER_INDEX} — format changed?")
+    hits, failed = [], []
+    with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+        futs = {pool.submit(index_pages, u): u for u in indexes}
+        for f in cf.as_completed(futs):
+            try:
+                if in_index(path, f.result()):
+                    hits.append(futs[f])
+            except Exception:  # noqa: BLE001 - one bad index shouldn't hide a hit elsewhere
+                failed.append(futs[f])
+    if not hits:
+        msg = f"--track: {path} isn't listed in any of the {len(indexes)} product indexes in {MASTER_INDEX}."
+        if failed:
+            msg += f" {len(failed)} index(es) failed to load, retry: {', '.join(sorted(failed))}."
+        raise SystemExit(msg + " Add it to a skill's sources[].urls instead.")
+    if len(hits) > 1:
+        raise SystemExit(f"--track: {path} is listed in several indexes; pick one with --index: "
+                         + ", ".join(sorted(hits)))
+    return hits[0]
+
+
+def track(skill, url, match, index, dry_run):
+    path = doc_path(url)
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        text = f.read()
+    data = json.loads(text)
+    cfg = data["skills"].get(skill)
+    if cfg and cfg["kind"] == "mirror":
+        raise SystemExit(f"--track: {skill} is a mirror skill; edit its discover/pinned settings by hand.")
+    if not cfg and not os.path.isfile(os.path.join(REPO_ROOT, "skills", skill, "SKILL.md")):
+        raise SystemExit(f"--track: skills/{skill}/SKILL.md doesn't exist; create the skill first.")
+
+    print(f"[track] looking up {path} in {MASTER_INDEX} ...", file=sys.stderr)
+    index = index or find_index(path)
+    pages = index_pages(index)
+    if not in_index(path, pages):
+        raise SystemExit(f"--track: {path} isn't listed in {index}.")
+    is_page = path in pages  # else a folder / landing URL: track everything under it
+    folder = path.rsplit("/", 1)[0] if is_page else path
+    match = match or "^" + re.escape(folder + "/").replace("\\-", "-")
+    if is_page and not re.search(match, path):
+        raise SystemExit(f"--track: --match {match!r} doesn't match the page itself ({path}).")
+    matched = sorted(p for p in pages if re.search(match, p))
+    if not matched:
+        raise SystemExit(f"--track: --match {match!r} matches no pages in {index}.")
+
+    print(f"Index: {index}\nMatch: {match}\n{len(matched)} page(s):")
+    for p in matched[:10]:
+        print(f"  {p}")
+    if len(matched) > 10:
+        print(f"  ... and {len(matched) - 10} more")
+
+    # Already discovered by one of the skill's index sources? Then there's nothing to add.
+    for src in (cfg or {}).get("sources", []):
+        if "index" not in src:
+            continue
+        have = pages if src["index"] == index else index_pages(src["index"])
+        covered = {p for p in have if re.search(src.get("match", "."), p)}
+        if set(matched) <= covered:
+            print(f"Already tracked: {skill} has index source {src['index']} "
+                  f"match {src.get('match', '.')!r}, which covers all {len(matched)} page(s). Nothing written.")
+            return
+    if cfg:
+        explicit = {u for src in cfg["sources"] for u in src.get("urls", [])}
+        dupes = sum(1 for p in matched if pages[p] in explicit)
+        if dupes:
+            print(f"Note: {dupes} of these are also in {skill}'s explicit urls list (harmless; "
+                  "the refresh fetches each page once).")
+
+    entry = {"index": index, "match": match}
+    line = '{ "index": %s, "match": %s }' % (json.dumps(index), json.dumps(match))
+    expected = json.loads(text)
+    if cfg:
+        start = re.search(r'^    %s: \{' % re.escape(json.dumps(skill)), text, re.M)
+        bracket = re.compile(r'"sources":\s*\[').search(text, start.end()) if start else None
+        if not bracket:
+            raise SystemExit(f"--track: couldn't find {skill}'s sources list in sources.json; add it by hand: {line}")
+        rest = text[bracket.end():]
+        sep = "" if rest.lstrip().startswith("]") else ","
+        new_text = text[:bracket.end()] + f"\n        {line}{sep}" + rest
+        expected["skills"][skill]["sources"].insert(0, entry)
+    else:
+        end = re.search(r"\n  \}\n\}\s*$", text)
+        if not end:
+            raise SystemExit(f"--track: couldn't find the end of the skills map in sources.json; add {skill} by hand.")
+        block = (f',\n\n    {json.dumps(skill)}: {{\n      "kind": "curated",\n'
+                 f'      "skill_dir": "skills/{skill}",\n      "sources": [\n        {line}\n      ]\n    }}')
+        new_text = text[:end.start()] + block + text[end.start():]
+        expected["skills"][skill] = {"kind": "curated", "skill_dir": f"skills/{skill}", "sources": [entry]}
+    if json.loads(new_text) != expected:  # never write a sources.json that doesn't round-trip
+        raise SystemExit(f"--track: edit didn't round-trip; sources.json left unchanged. Add by hand: {line}")
+
+    action = "added to" if cfg else "added as a new curated skill to"
+    if dry_run:
+        print(f"Dry run: would have {action} sources.json: {line}")
+        return
+    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+        f.write(new_text)
+    print(f"{skill}: {action} sources.json: {line}")
+    print(f"Next: python3 -I tools/doc-refresh/refresh.py --skill {skill}"
+          + ("   (creates its baseline snapshots)" if not cfg else ""))
+
+
 # ---------------------------------------------------------------- reporting
 
 def summary_md(results, errors, today):
@@ -337,7 +483,22 @@ def main():
     ap.add_argument("--bump", action="store_true", help="mirror skills: bump version + changelog when files change")
     ap.add_argument("--summary", help="write a markdown summary to this path")
     ap.add_argument("--json", help="write the machine-readable result to this path")
+    ap.add_argument("--track", nargs=2, metavar=("SKILL", "URL"),
+                    help="add the doc set that URL belongs to as an index source for SKILL in sources.json")
+    ap.add_argument("--match", help="--track: regex over page paths (default: the page's folder)")
+    ap.add_argument("--index", help="--track: product llms.txt URL to use instead of looking it up")
     args = ap.parse_args()
+
+    if args.track:
+        if args.skill or args.bump or args.summary or args.json:
+            ap.error("--track can't be combined with --skill/--bump/--summary/--json")
+        try:
+            track(*args.track, args.match, args.index, args.dry_run)
+        except FetchError as e:
+            raise SystemExit(f"--track: fetch failed, sources.json left unchanged: {e}")
+        return
+    if args.match or args.index:
+        ap.error("--match and --index only apply with --track")
 
     with open(CONFIG_PATH, encoding="utf-8") as f:
         config = json.load(f)["skills"]

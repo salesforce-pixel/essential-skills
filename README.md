@@ -168,8 +168,32 @@ Skills built from Salesforce documentation are refreshed against the live doc si
   `install-schedule.sh` registers a macOS launchd job that runs it every other Sunday
   morning.
 
-To track a new skill, add an entry to `sources.json` and run
-`python3 tools/doc-refresh/refresh.py --skill <name>` once to create its baseline.
+To track a doc set, give `--track` the skill and **any one page** of the docs. It finds
+the product index that lists the page (through the master
+[`llms.txt`](https://developer.salesforce.com/docs/llms.txt), which links all ~54 product
+indexes) and adds an index source matching every page in that page's folder, so new
+chapters are picked up automatically:
+
+```bash
+python3 tools/doc-refresh/refresh.py --track <skill> \
+  https://developer.salesforce.com/docs/platform/multiframework/guide/multiframework-overview.md
+python3 tools/doc-refresh/refresh.py --skill <skill>   # fetch the snapshots (baseline for a new skill)
+```
+
+- Works for an existing curated skill or a new one (the skill folder must exist). Mirror
+  skills are refused.
+- `--match '<regex>'` widens or narrows the page set (default: the page's folder, e.g.
+  `^platform/multiframework/guide/`). `--index <llms-*.txt URL>` skips the lookup.
+  `--dry-run` shows what it would add.
+- It writes nothing if the skill's existing index sources already cover those pages.
+- A folder or landing URL (e.g. `…/docs/platform/hosted-mcp-servers/guide/`) tracks
+  every page under it.
+- Only `developer.salesforce.com/docs/…` pages are in the indexes. Old-style atlas URLs
+  (`…/docs/atlas.en-us.…/*.htm`) aren't, but most also exist under a new `.md` path that is
+  (e.g. `apexref/apex_namespace_sfsqlquery.htm` →
+  `platform/apex-ref/references/apex-ref/apex-namespace-sfsqlquery.md`): track that one.
+  help.salesforce.com articles and GitHub files still go in a `urls` list in
+  `sources.json` by hand.
 
 ## Contributing a new skill
 
@@ -177,7 +201,8 @@ To track a new skill, add an entry to `sources.json` and run
 2. Add a `SKILL.md` with YAML frontmatter (`name`, `description`, and a `metadata.version`).
 3. Keep scripts and assets inside that folder so the skill stays self-contained and portable (no hardcoded absolute paths).
 4. Add the skill to the **Available skills** table above.
-5. If it's built from Salesforce docs, add its sources to `tools/doc-refresh/sources.json`.
+5. If it's built from Salesforce docs, add its sources to `tools/doc-refresh/sources.json`
+   (`refresh.py --track <skill> <first-page-url>` does this for developer.salesforce.com docs).
 6. Open a PR.
 
 ## License

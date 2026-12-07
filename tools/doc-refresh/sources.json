@@ -4,6 +4,7 @@
     "kind=curated: SKILL.md is hand-written FROM the docs. refresh.py copy-replaces raw source snapshots into tools/doc-refresh/snapshots/<skill>/;",
     "              the /refresh-skills routine reviews the snapshot git diff and updates the skill by hand.",
     "sources[].index + match : every page in that llms.txt whose path after /docs/ (minus .md) matches the regex.",
+    "                          refresh.py --track <skill> <any page URL> finds the index and writes this entry for you.",
     "sources[].urls          : explicit pages. *.md pages are fetched directly; anything else (atlas, help.salesforce.com)",
     "                          goes through skills/fetching-salesforce-docs/scripts/extract_salesforce_doc.py (plain text)."
   ],
