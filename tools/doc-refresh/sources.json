@@ -103,7 +103,46 @@
       "kind": "curated",
       "skill_dir": "skills/sf-multiframework-development",
       "sources": [
-        { "index": "https://developer.salesforce.com/docs/llms-multi-framework.txt", "match": "^platform/(multiframework|microfrontend)/" }
+        { "index": "https://developer.salesforce.com/docs/llms-multi-framework.txt", "match": "^platform/(multiframework|microfrontend)/" },
+        {
+          "urls": [
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/multiframework-overview.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-get-started.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-setup.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-quick-start.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-generate-app.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-project-structure.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-agentic-tools.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-preview.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-styling.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-third-party-libraries.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/reactdev-acc.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-usage.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-intro.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-connect.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-query.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-mutate.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-graphql.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-graphql-mutation.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-graphql-error.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-session-expiry.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-cache-control.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-request-headers.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-extension.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-extension-label.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-extension-custom.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-identity.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-view.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-i18n.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/data-sdk-skills.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-lifecycle.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-testing.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-deploy.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-manage.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-ui-embedding.md",
+            "https://developer.salesforce.com/docs/platform/multiframework/guide/mfw-packaging.md"
+          ]
+        }
       ]
     },
 
