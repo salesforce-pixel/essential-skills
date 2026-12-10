@@ -16,8 +16,7 @@ Observability Dashboards
 
 Visualize session tracing data by using these out-of-the-box observability features:
 
-Agent Analytics analyzes your AI agents’ performance within user and agent sessions. To get started, see Set Up Agentforce Observability.
-Optimize Sessions and Intents allows you to inspect agent sessions from the initial user request to the agent’s resolution. To get started, see Set Up Agent Optimization.
+Analyze Agent KPIs, Sessions, and Intents analyzes your AI agents’ performance within user and agent sessions. To get started, see Set Up Agentforce Observability.
 Query Considerations
 To analyze Agentforce session tracing data, run queries on the applicable DMOs in the session tracing data model. See Query Data in Data 360.
 Query on DMOs, not DLOs, especially after your org was migrated to streaming ingestion. DMOs combine historical (batch) and new (streaming) data.

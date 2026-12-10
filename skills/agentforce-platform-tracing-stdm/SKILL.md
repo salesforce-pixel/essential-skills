@@ -2,11 +2,19 @@
 name: agentforce-platform-tracing-stdm
 description: Build and run Data 360 SQL over the Agentforce Session Trace Data Model (STDM) — the ssot__AiAgent* DMOs (Session, SessionParticipant, Interaction, InteractionMessage, InteractionStep) plus the Agent Analytics tag/moment DMOs — to monitor and debug any Agentforce agent. TRIGGER when the user asks to list or count agent sessions, read a conversation transcript, trace what an agent did in a turn (topic routing, actions, LLM calls, guardrails), find failing or slow steps, check action inputs/outputs, measure latency, review deflection/abandonment scores or request categories, link a MessagingSession to its agent session, measure an agent's LLM token usage (per version, model or prompt), count an agent's metered Agentforce actions or turn them into Flex Credits, measure Coworker adoption, compute Observability deflection/abandonment/escalation or Quality Score, join feedback, guardrail, RAG-quality or platform-trace spans to a trace, or write any SQL against ssot__AiAgent*__dlm, GenAI*__dlm, ssot__TelemetryTraceSpan__dlm or AiAgentGenerativeAiUsage__dll/_std__dlm. DO NOT TRIGGER for enabling or configuring session tracing itself (EventSettings / AgentforcePlatformTracingSettings metadata), for writing Agent Script (.agent) files, for website search-index SQL (hybrid_search / vector_search — use building-data360-semantic-queries), or for plain SOQL on CRM objects.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 <!--
 Changelog
+1.3 — Doc refresh (2026-12-10): the Observability semantic model now groups the moment
+      entities as "Intents and evaluations" (AI Agent Intent, Intent Interaction, Intent
+      Quality Score, Intent Tag Association); verified DMO names kept with a re-verify
+      note. Retrieval quality: Faithfulness score now means accuracy (share of detected
+      hallucinations) + relevance of the found knowledge; request id field spelled
+      AIRetrieverRequestId__c; DataSourceId / DataSourceObjectId / InternalOrganizationId
+      added. Formula pages only re-grouped, no formula changed (source:
+      tools/doc-refresh/snapshots/agentforce-platform-tracing-stdm/help/ai.generative_ai_{agentforce_observability_data_model,monitor_retrieval_data_model}.md).
 1.2 — Doc refresh (2026-12-04): batch→streaming ingestion migration and "DMO returns
       its own data space only" (gotcha 19); new docs-only DMOs AIAgentSessionLog,
       AIAgentSessionAttachment, AIAgentMessageAttachment, TagMetadataTxt__c on
@@ -296,6 +304,7 @@ GROUP BY 1,2,3 ORDER BY 1,3
 - `a.ssot__AssociationReasonText__c` holds the LLM judge's explanation.
 - Per-session request and response summaries are in `ssot__AiAgentMoment__dlm` (`ssot__RequestSummaryText__c`, `ssot__ResponseSummaryText__c`, `ssot__AiAgentApiName__c`).
 - `ssot__AiAgentMomentInteraction__dlm` maps moments to interactions.
+- Since 2026-12-10 the Help's Observability semantic model labels these **intents** (AI Agent Intent, Intent Interaction, Intent Quality Score, Intent Tag Association), and Agent Analytics is called "Analyze Agent KPIs, Sessions, and Intents". The DMOs verified in the org are `ssot__AiAgentMoment__dlm` / `ssot__AiAgentMomentInteraction__dlm`, and the DMO reference pages still use those names. Docs now say "intent" — re-verify with `d360_dmo_get` if a moment DMO is missing.
 - These come from Agent Analytics/Optimization batch jobs, so they lag behind the raw trace by hours.
 - `AiAgentTag` isn't SOQL-queryable; use the DMO.
 
@@ -599,7 +608,7 @@ These join to the trace through the LLM-call ids on `LLM_STEP` and guardrail ste
   LIMIT 100
   ```
 - **Trust Layer results** are in `GenAIContentCategory__dlm`. Filter on `detectorType__c`: `PII`, `TOXICITY`, `PROMPT_DEFENSE`, `InstructionAdherence` (`HIGH`/`LOW`/`UNCERTAIN`) or `TaskResolution` (`FULLY_RESOLVED`/`PARTIALLY_RESOLVED`/`UNRESOLVED`). `category__c` holds the category and `value__c` the value. The row links through `parent__c` to `GenAIContentQuality` or `GenAIGeneration` (step `ssot__GenerationId__c`). These are the same values as the `TRUST_GUARDRAILS_STEP` output text, but in rows you can count.
-- **Knowledge/RAG quality**: `AIRetrieverQualityMetric` scores each retrieval with `AnswerRelevancyScoreNumber__c` (did it answer?), `ContextPrecisionScoreNumber__c` (did it find the right knowledge?) and `FaithfulnessRelevancyScoreNumber__c` (did the agent use it?). It also stores `RetrieverApiName__c`, `UserUtteranceText__c` and `SourceDocumentIdListText__c`. It joins to the gateway request through `AiGatewayRequestId__c`, and to platform spans through `RetrieverTraceId__c` / `RetrieverTraceSpanId__c`. The raw `AIRetrieverRequest` / `AIRetrieverResponse` DLOs hold the query, the chunks and the session or trace id. Look up the exact object names in the org first, because the Help doesn't give the `__dlm` suffix.
+- **Knowledge/RAG quality**: `AIRetrieverQualityMetric` scores each retrieval with `AnswerRelevancyScoreNumber__c` (did it answer?), `ContextPrecisionScoreNumber__c` (did it find the right knowledge?) and `FaithfulnessRelevancyScoreNumber__c` (how accurate, i.e. share of detected hallucinations, and how relevant the found knowledge was; Help wording changed 2026-12-10). It also stores `RetrieverApiName__c`, `UserUtteranceText__c` and `SourceDocumentIdListText__c`. It joins to the gateway request through `AiGatewayRequestId__c`, and to platform spans through `RetrieverTraceId__c` / `RetrieverTraceSpanId__c`. The raw `AIRetrieverRequest` / `AIRetrieverResponse` DLOs hold the query, the chunks and the session or trace id. Look up the exact object names in the org first, because the Help doesn't give the `__dlm` suffix.
 
 ## Agent Platform Tracing spans (docs-only)
 

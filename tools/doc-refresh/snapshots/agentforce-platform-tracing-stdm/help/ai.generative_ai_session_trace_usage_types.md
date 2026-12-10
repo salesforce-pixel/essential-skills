@@ -20,4 +20,4 @@ Data Storage Storage Beyond Allocation Usage is calculated based on the amount o
 For more information on Data 360 usage billing, refer to your contract or contact your account executive.
 
 SEE ALSO
-Data 360 Billable Usage Types
+Data 360Billable Usage Types

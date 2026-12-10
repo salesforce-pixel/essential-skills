@@ -34,7 +34,7 @@ Join chain from the trace:
 |---|---|---|
 | `AIRetrieverRequest` | DLO | `Id`, `QueryText`, `RetrieverApiName`, `FeatureText` (`DocumentRetrieval`, `KnowledgeSearch`), `RequestTimestamp`, `SessionId` (agent session), `TraceId`, `SpanId`, `RequestReferenceId` (calling agent/prompt/Apex), `SourceAssetApiName`, `SourceAssetTypeName`, `SourceAssetVersion` |
 | `AIRetrieverResponse` | DLO | `Id`, `AiRetrieverRequestId` (→ request), `ResultText` (JSON: chunk, `SourceRecordId`…), `SortIndexNumber` (chunk rank), `SourceRecordId`, `ResponseTimestamp` |
-| `AIRetrieverQualityMetric` | DMO | `Id__c`, `AiRetrieverRequestId__c`, `AiGatewayRequestId__c`, `AiResponseGenerationId__c`, `RetrieverApiName__c`, `UserUtteranceText__c`, `AgentGeneratedResponseText__c`, `AnswerRelevancyScoreNumber__c`, `ContextPrecisionScoreNumber__c`, `FaithfulnessRelevancyScoreNumber__c`, `RetrievedContextIdListText__c` (top-K), `SourceDocumentIdListText__c`, `RetrieverTraceId__c`, `RetrieverTraceSpanId__c` (→ Telemetry Trace Span), `MetricCreatedTimestamp__c`, `LastProcessedReqTimestamp__c` |
+| `AIRetrieverQualityMetric` | DMO | `Id__c`, `AiRetrieverRequestId__c` (Help spells it `AIRetrieverRequestId__c` since 2026-12-10; check the casing with `d360_dmo_get`), `DataSourceId__c`, `DataSourceObjectId__c`, `InternalOrganizationId__c`, `AiGatewayRequestId__c`, `AiResponseGenerationId__c`, `RetrieverApiName__c`, `UserUtteranceText__c`, `AgentGeneratedResponseText__c`, `AnswerRelevancyScoreNumber__c`, `ContextPrecisionScoreNumber__c`, `FaithfulnessRelevancyScoreNumber__c`, `RetrievedContextIdListText__c` (top-K), `SourceDocumentIdListText__c`, `RetrieverTraceId__c`, `RetrieverTraceSpanId__c` (→ Telemetry Trace Span), `MetricCreatedTimestamp__c`, `LastProcessedReqTimestamp__c` |
 
 ## Agent Platform Tracing (Help: "Agent Platform Tracing")
 
@@ -50,7 +50,7 @@ The Help's data-type column for the DMO is misaligned (e.g. it lists `StatusCode
 The semantic model **Agentforce Analytics Foundations** groups entities as follows.
 - **Session and identity:** AI Agent Session, Session Participant, Session Log, Bot, Bot Version, Session Participant Extended.
 - **Interactions:** AI Agent Interaction, Interaction Step, Interaction Message, AI Agent Topic, AI Agent Action, AI Retriever Quality Metric.
-- **Moments and evaluations:** AI Agent Moment, Moment Interaction, Tag, Tag Definition, Tag Definition Association, Tag Association, plus the logical views Moment Tag Association, Moment Quality Score, Session Tag Association and Interaction Tag Association.
+- **Intents and evaluations** (called "Moments and evaluations" until 2026-12): AI Agent Intent, AI Agent Intent Interaction, Tag, Tag Definition, Tag Definition Association, Tag Association, plus the logical views Intent Tag Association, Intent Quality Score, Session Tag Association and Interaction Tag Association. These are the semantic-model labels; the underlying DMOs verified in the org are still `ssot__AiAgentMoment__dlm` / `ssot__AiAgentMomentInteraction__dlm` (`dmo-fields.md`).
 - **Quality and feedback:** AI Response Generation, AI Content Quality Category, Categorized Content Quality, AI Feedback, AI Feedback Additional Info, Gen AI Gateway Request Object Record (+ Content).
 - **Voice:** Voice Call (mapped only with Service Cloud Voice or Native Voice). When mapped, it has Created Date, Disconnect Reason, Id and Quality Score.
 
