@@ -2,11 +2,18 @@
 name: agentforce-platform-tracing-stdm
 description: Build and run Data 360 SQL over the Agentforce Session Trace Data Model (STDM) — the ssot__AiAgent* DMOs (Session, SessionParticipant, Interaction, InteractionMessage, InteractionStep) plus the Agent Analytics tag/moment DMOs — to monitor and debug any Agentforce agent. TRIGGER when the user asks to list or count agent sessions, read a conversation transcript, trace what an agent did in a turn (topic routing, actions, LLM calls, guardrails), find failing or slow steps, check action inputs/outputs, measure latency, review deflection/abandonment scores or request categories, link a MessagingSession to its agent session, measure an agent's LLM token usage (per version, model or prompt), count an agent's metered Agentforce actions or turn them into Flex Credits, measure Coworker adoption, compute Observability deflection/abandonment/escalation or Quality Score, join feedback, guardrail, RAG-quality or platform-trace spans to a trace, or write any SQL against ssot__AiAgent*__dlm, GenAI*__dlm, ssot__TelemetryTraceSpan__dlm or AiAgentGenerativeAiUsage__dll/_std__dlm. DO NOT TRIGGER for enabling or configuring session tracing itself (EventSettings / AgentforcePlatformTracingSettings metadata), for writing Agent Script (.agent) files, for website search-index SQL (hybrid_search / vector_search — use building-data360-semantic-queries), or for plain SOQL on CRM objects.
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 <!--
 Changelog
+1.4 — Correction (2026-12-10): 1.2 said the Session Log field table wasn't published. The
+      tracked DMO reference pages have full field lists for AiAgentSessionLog_std__dlm and
+      AiAgentTagAssocLog_std__dlm; added both (plus a root-cause query) to
+      references/docs-only-dmos.md, gave gotcha 20 the real _std__dlm object names, incl. the
+      attachment DMOs (source: tools/doc-refresh/snapshots/agentforce-platform-tracing-stdm/
+      data/data-cloud-dmo-mapping/guide/c360dm-si-aiagent{sessionlog,tagassoclog,
+      sessionattachment,messageattachment}dmo-dmo.md).
 1.3 — Doc refresh (2026-12-10): the Observability semantic model now groups the moment
       entities as "Intents and evaluations" (AI Agent Intent, Intent Interaction, Intent
       Quality Score, Intent Tag Association); verified DMO names kept with a re-verify
@@ -116,7 +123,7 @@ Docs-only gotchas (from the Help pages; not yet checked in an org):
 17. **Help step `SubType__c` examples are `APEX`, `FLOW`, `MCP`.** The verified org showed `generatePromptResponse` and `standardInvocableAction`. Group by the column before filtering on a value.
 18. **`GenAI*__dlm` objects are the legacy custom DMOs** of Audit and Feedback (no `ssot__` prefix). Salesforce says future schema changes go only to the **standard** DMOs (`GenAiGatewayRequest_std__dlm`, `GenAiResponseGeneration_std__dlm`, `GenAiFeedback…`). R11 was verified on the legacy `GenAIGatewayRequest__dlm`. If a field disappears there, move to the standard DMO and re-check its field names with `d360_dmo_get`. The DMO reference confirms the standard names (`GenAiGatewayRequest_std__dlm`, `GenAiGatewayResponse_std__dlm`, `GenAiGatewayRequestTag_std__dlm`, `GenAiGatewayReqObjRec_std__dlm`, …). Standard DMOs **exist only after you map them** on the data mapping screen, so "table does not exist" can just mean the DMO isn't mapped yet.
 19. **Streaming migration (Help, 2026-12-04).** Session tracing moved from hourly batch (file) ingestion to near-real-time streaming, and orgs are being migrated. Query and report on the **DMOs**, not the DLOs: DMOs combine historical (batch) and new (streaming) data. A zero-copy data share built on a DLO has to move to the DMO. A DMO returns data **for its own data space only**, so query it in the data space where session tracing is provisioned (`default` unless changed). For migration problems the Help points to the knowledge article "Troubleshoot Agentforce Session Tracing Streaming Migration Issues".
-20. **New STDM objects in the Help (2026-12-04).** `AIAgentSessionLog` (info/warning/error/fatal log events per session, optionally per interaction or step, with `CauseLogId` / `RootCauseLogId` self-links for error chains across agents), `AIAgentSessionAttachment` (session → file, e.g. a voice recording) and `AIAgentMessageAttachment` (message → file). `AIAgentTagAssociation` is now part of the STDM, and Message and Step list a `TagMetadataTxt__c` field (free-form JSON tags, e.g. sensitive-data detection results). Field lists: `references/docs-only-dmos.md`. Check the real DMO names with `d360_dmo_get` before querying.
+20. **Session logs and attachments (standard DMOs, map them first).** `AiAgentSessionLog_std__dlm`: info/warning/error/fatal events per session, optionally per interaction or step, with `Category__c`, `Code__c`, `DetailedDescription__c` (JSON) and `CauseLogId__c` / `RootCauseLogId__c` self-links that can cross sessions (multi-agent error chains). `AiAgentTagAssocLog_std__dlm`: errors from the scorer jobs that write tag associations. `AiAgentSessionAttachment_std__dlm` (session → file, e.g. a voice recording) and `AiAgentMessageAttachment_std__dlm` (message → file). These carry **no `ssot__` prefix**. The sandbox listed them but they haven't been queried. `AIAgentTagAssociation` is now part of the STDM, and Message and Step list a `TagMetadataTxt__c` field (free-form JSON tags, e.g. sensitive-data detection results). Full field lists and a root-cause query: `references/docs-only-dmos.md`.
 
 ## Value vocabularies (seen in the verified org; others may add values)
 

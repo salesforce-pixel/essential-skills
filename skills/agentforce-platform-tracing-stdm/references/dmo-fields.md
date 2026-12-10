@@ -168,7 +168,7 @@ Category `ENGAGEMENT`, created as Custom. ⚠ Id and name values are stored **wi
 - `GenAiGatewayRequest_std__dlm` (`Id__c`, `AiModelName__c`, `AiPromptTemplateName__c`, `PromptText__c`, `PromptTokenCount__c`, `CompletionTokenCount__c`, `TotalTokenCount__c`, `CreatedDate__c`): not re-checked in November 2026.
 - `GenAIGeneration__dlm` / `GenAiResponseGeneration_std__dlm`, `GenAIFeedback__dlm` (0 rows in October 2026), `GenAIContentQuality__dlm`.
 
-Also present but unexplored: `AiAgentSessionLog_std__dlm`, `AiAgentTagAssocLog_std__dlm`, `AiAgentGenerativeAiUsage_std__dlm` (the DMO counterpart of the metering DLO above; not queried), `AiAgentMessageAttachment_std__dlm`, `AiAgentSessionAttachment_std__dlm`.
+Also present but unexplored (docs field lists for the two log DMOs: `docs-only-dmos.md`): `AiAgentSessionLog_std__dlm`, `AiAgentTagAssocLog_std__dlm`, `AiAgentGenerativeAiUsage_std__dlm` (the DMO counterpart of the metering DLO above; not queried), `AiAgentMessageAttachment_std__dlm`, `AiAgentSessionAttachment_std__dlm`.
 
 Feedback, Trust Layer, RAG-quality and platform-span objects documented in Help but not checked here: `docs-only-dmos.md`.
 

@@ -60,10 +60,59 @@ Calculated fields end in `_clc`. Examples: `Unique_Sessions_clc`, `Engaged_Sessi
 
 | Object | Fields / relationships |
 |---|---|
-| `AIAgentSessionLog` | Log events (informational, warning, error, fatal). Session 1:many; optionally linked to an Interaction or Step. Self-links `CauseLogId` (immediate cause) and `RootCauseLogId` (deepest known cause). Field table not in the Help page yet ("Monitor Agentforce Session Log Events") |
-| `AIAgentSessionAttachment` | `Id`, `AiAgentSessionId` (parent), `ContentDocumentVersionId` (when stored in Salesforce), `FilePathName` (when stored in Data 360), `FileType` (lowercase extension, e.g. `mp4`), `SourceName`, `CreatedTimestamp`, `ExternalSourceId` (org id; data space filtering) |
-| `AIAgentMessageAttachment` | `Id`, `MessageId` (→ InteractionMessage), `ContentDocumentVersionId`, `FilePathName`, `FileType`, `SourceName`, `CreatedTimestamp`, `ExternalSourceId` |
+| `AIAgentSessionLog` → `AiAgentSessionLog_std__dlm` | See "Session log DMOs" below (full field list from the DMO reference page) |
+| `AIAgentSessionAttachment` → `AiAgentSessionAttachment_std__dlm` | `Id`, `AiAgentSessionId` (parent), `ContentDocumentVersionId` (when stored in Salesforce), `FilePathName` (when stored in Data 360), `FileType` (lowercase extension, e.g. `mp4`), `SourceName`, `CreatedTimestamp`, `ExternalSourceId` (org id; data space filtering) |
+| `AIAgentMessageAttachment` → `AiAgentMessageAttachment_std__dlm` | `Id`, `MessageId` (→ InteractionMessage), `ContentDocumentVersionId`, `FilePathName`, `FileType`, `SourceName`, `CreatedTimestamp`, `ExternalSourceId` |
 | `AIAgentTagAssociation` (now listed in STDM) | Adds `AiAgentInteractionId` (interaction-scoped tags), `IsPassed` (deprecated; use `OutcomeType`: pass / fail / not applicable). `SourceType` examples: Annotation UI, API, PromptTemplate, Formula. Writers: evaluations/scorers, annotation UI/API, Agent Experimentation |
 | Message / Step `TagMetadataTxt__c` | Free-form JSON tags, e.g. sensitive-data detection results |
 | Message (Help table additions) | `AttributeText` (per-word transcription confidence + timestamps), `ConversationId`, `ParticipantUserId` |
 | Experimentation data kit | `AbnExperiment` (`Name`, `DeveloperName`, `ExperimentState`, `ExperimentSource`, `StartedDateTime`, `StoppedDateTime`), `AbnExperimentCohort` (`AbnExperimentId`, `DeveloperName`, `IsControl` text, `AllocationWeight`), `AbnExperimentLog` (`AbnExperimentId`, `AbnExperimentCohortId`, `Individualid` = agent session id, `TreatmentValueText`, `RequestDatetime`, `Requestid`) |
+
+## Session log DMOs (Data 360 DMO reference, tracked since 2026-11-06)
+
+Both are **standard DMOs (no `ssot__` prefix, `_std__dlm` suffix)** that exist only after you map them on the data mapping screen. The verified sandbox listed both (`dmo-fields.md`, "Also present but unexplored"), but no query has been run against them yet.
+
+### `AiAgentSessionLog_std__dlm`: log events per session
+
+| Field | Type | Notes |
+|---|---|---|
+| `Id__c` | Text | Primary key |
+| `AiAgentSessionId__c` | Text | Required. → session |
+| `AiAgentInteractionId__c`, `AiAgentInteractionStepId__c` | Text | Nullable. → interaction / step |
+| `LogDateTime__c` | DateTime | Required |
+| `LogLevelType__c` | Text | Required. `DEBUG`, `INFO`, `WARNING`, `ERROR`, `FATAL` |
+| `Category__c` | Text | Required. E.g. Tool, LLM, Retrieval, Guardrail, Auth, HTTP, Delegation, Platform, Lifecycle, Performance |
+| `Code__c` | Text | Required. Errors: user-facing error code. Otherwise an event type (e.g. `TOOL_INVOCATION_START`, `LLM_RESPONSE_RECEIVED`) |
+| `Description__c` | Text | Nullable. Short summary |
+| `DetailedDescription__c` | Text | Required. JSON diagnostics; schema varies by category and level |
+| `CauseLogId__c` | Text | Self-link to the immediate cause. ERROR/FATAL only; can point into **another session** (multi-agent) |
+| `RootCauseLogId__c` | Text | Self-link to the deepest known cause (denormalized). ERROR/FATAL only; can cross sessions |
+| `TelemetryTrace__c` | Text | Trace id shared with Interaction and `TelemetryTraceSpan` (implicit join) |
+| `TelemetryTraceSpanId__c` | Text | → `TelemetryTraceSpan` |
+| System | | `ExternalSourceId__c` (org id, data space filtering), `DataSourceId__c`, `DataSourceObjectId__c`, `InternalOrganizationId__c`, `cdp_sys_record_currency__c`, `KQ_*` key qualifiers |
+
+Errors with their root cause (docs-only, not yet run):
+```sql
+SELECT l.LogDateTime__c, l.LogLevelType__c, l.Category__c, l.Code__c, l.Description__c,
+       r.Code__c AS root_code, r.Description__c AS root_description, r.AiAgentSessionId__c AS root_session
+FROM AiAgentSessionLog_std__dlm l
+LEFT JOIN AiAgentSessionLog_std__dlm r ON r.Id__c = l.RootCauseLogId__c
+WHERE l.AiAgentSessionId__c = '<session id>' AND l.LogLevelType__c IN ('ERROR', 'FATAL')
+ORDER BY l.LogDateTime__c
+```
+
+### `AiAgentTagAssocLog_std__dlm`: errors from tag-association scoring
+
+Logs from the jobs that write tag associations (scorers / evaluations), e.g. why a session got no score.
+
+| Field | Type | Notes |
+|---|---|---|
+| `Id__c` | Text | Primary key |
+| `AiAgentSessionId__c`, `AiAgentSessionStartTimestamp__c` | Text, DateTime | → session |
+| `AiAgentInteractionId__c`, `AiAgentMomentId__c` | Text | → interaction / moment |
+| `AiAgentTagDefinitionId__c`, `AiAgentTagId__c` | Text | → scorer definition / tag value |
+| `AiAgentApiName__c` | Text | Agent API name |
+| `LogDateTime__c` | DateTime | |
+| `LogLevel__c` | Text | Severity (note: `LogLevel__c` here, `LogLevelType__c` on the session log) |
+| `Category__c`, `Code__c`, `Message__c` | Text | Error category, code, readable message |
+| System | | `ExternalSourceId__c`, `DataSourceId__c`, `DataSourceObjectId__c`, `InternalOrganizationId__c`, `cdp_sys_record_currency__c` |
